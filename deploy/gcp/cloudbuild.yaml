@@ -1,0 +1,26 @@
+# Build the image and roll it out to both Cloud Run services.
+#   gcloud builds submit --config deploy/gcp/cloudbuild.yaml --substitutions=_REGION=europe-west1
+# Infrastructure (registry, secrets, service account, services) is created
+# once with the Terraform in deploy/gcp/terraform.
+substitutions:
+  _REGION: europe-west1
+  _REPO: docwise
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/docwise:${SHORT_SHA}
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/docwise:${SHORT_SHA}", "."]
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/docwise:${SHORT_SHA}"]
+  - id: deploy-api
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ["run", "deploy", "docwise-api", "--region", "${_REGION}",
+           "--image", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/docwise:${SHORT_SHA}"]
+  - id: deploy-ui
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ["run", "deploy", "docwise-ui", "--region", "${_REGION}",
+           "--image", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/docwise:${SHORT_SHA}"]

@@ -1,0 +1,37 @@
+# Model-judged evals. They cost money, so they run only when started by hand.
+# Needs repository secrets ANTHROPIC_API_KEY (agent and RAGAS judge) and
+# OPENAI_API_KEY (DeepEval's default judge, or set DEEPEVAL_JUDGE_MODEL).
+name: LLM evals
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev,eval]"
+      - name: Stop early when keys are missing
+        run: test -n "$ANTHROPIC_API_KEY" || (echo "::error::ANTHROPIC_API_KEY secret is not set" && exit 1)
+      - name: RAGAS (faithfulness, context recall, context precision)
+        run: docwise eval ragas | tee ragas.json
+      - name: DeepEval (faithfulness, answer relevancy, declines unanswerable questions)
+        run: DOCWISE_RUN_LLM_EVALS=1 pytest -q tests/llm_evals
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: eval-results
+          path: ragas.json

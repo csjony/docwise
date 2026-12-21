@@ -1,0 +1,7 @@
+.git
+.venv
+.docwise
+**/__pycache__
+tests
+deploy
+.github

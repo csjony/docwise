@@ -1,0 +1,21 @@
+{"question": "What is the hotel limit in London?", "reference": "Hotels in London are capped at 250 EUR per night.", "sources": ["expenses.md"]}
+{"question": "How long do I have to submit receipts?", "reference": "Receipts must be submitted within 30 days of the purchase.", "sources": ["expenses.md"]}
+{"question": "Does an expense over 500 EUR need approval?", "reference": "Yes, any single expense above 500 EUR needs written approval from your manager before booking.", "sources": ["expenses.md"]}
+{"question": "How much home internet is reimbursed?", "reference": "Up to 40 EUR per month for full-time remote staff.", "sources": ["expenses.md"]}
+{"question": "How many days of annual leave do full-time staff get?", "reference": "25 days of paid annual leave per year plus public holidays.", "sources": ["leave.md"]}
+{"question": "Can I carry unused leave into next year?", "reference": "Up to 5 unused days can be carried over and must be used by 31 March.", "sources": ["leave.md"]}
+{"question": "When do I need a doctor's note for sick leave?", "reference": "For absences longer than five working days.", "sources": ["leave.md"]}
+{"question": "How long is parental leave for primary caregivers?", "reference": "20 weeks of fully paid parental leave.", "sources": ["leave.md"]}
+{"question": "How quickly must I acknowledge a page when on call?", "reference": "Within 5 minutes; after 10 minutes it escalates to the secondary.", "sources": ["oncall.md"]}
+{"question": "What is the on-call pay per week?", "reference": "300 EUR per week plus time off in lieu for night pages.", "sources": ["oncall.md"]}
+{"question": "When does an on-call shift start?", "reference": "Monday at 10:00 UTC, for one week.", "sources": ["oncall.md"]}
+{"question": "What counts as a SEV1 incident?", "reference": "The whole product is down or customer data is at risk.", "sources": ["incidents.md"]}
+{"question": "When is a postmortem due after a SEV2?", "reference": "A blameless postmortem is published within five working days.", "sources": ["incidents.md"]}
+{"question": "How soon must the status page be updated for SEV1?", "reference": "Within 15 minutes.", "sources": ["incidents.md"]}
+{"question": "Can I deploy on a Friday?", "reference": "No, except fixes for SEV1 or SEV2 incidents.", "sources": ["deploys.md"]}
+{"question": "What are the deploy hours?", "reference": "Monday to Thursday between 09:00 and 16:00 UTC.", "sources": ["deploys.md"]}
+{"question": "How do I roll back a bad release?", "reference": "Use the rollback button in the deploy tool; it restores the previous release in about two minutes.", "sources": ["deploys.md"]}
+{"question": "Is two-factor authentication required on email?", "reference": "Yes, on email, code hosting and cloud consoles.", "sources": ["security.md"]}
+{"question": "What should I do if a secret leaks?", "reference": "Rotate it immediately and open a SEV2 incident.", "sources": ["security.md"]}
+{"question": "When must a lost laptop be reported?", "reference": "To the security team within one hour.", "sources": ["security.md"]}
+{"question": "What is the company's stock price?", "reference": "The documents do not say.", "sources": []}
