@@ -94,3 +94,12 @@ def test_unconfigured_agent_is_503(settings, monkeypatch):
         assert "FileNotFoundError" in r.json()["detail"]
     finally:
         app.dependency_overrides.clear()
+
+
+def test_missing_model_credentials_is_not_ready(monkeypatch: pytest.MonkeyPatch) -> None:
+    from docwise.llm import MissingCredentials, make_chat_model
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    with pytest.raises(MissingCredentials):
+        make_chat_model("anthropic:claude-opus-5-5")

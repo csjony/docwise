@@ -1,7 +1,26 @@
 """Chat model factory."""
 
+import os
+
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
+
+# Providers whose credentials come from environment variables we can check up
+# front. Others (for example Vertex AI with application default credentials)
+# are left to the provider SDK.
+CREDENTIAL_ENV: dict[str, tuple[str, ...]] = {
+    "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"),
+}
+
+
+class MissingCredentials(RuntimeError):
+    """The chat model has no credentials, so the service is not ready."""
+
+
+def check_credentials(provider: str) -> None:
+    names = CREDENTIAL_ENV.get(provider)
+    if names and not any(os.environ.get(n) for n in names):
+        raise MissingCredentials(f"set {' or '.join(names)} to use the {provider} model")
 
 
 def make_chat_model(spec: str) -> BaseChatModel:
@@ -13,4 +32,5 @@ def make_chat_model(spec: str) -> BaseChatModel:
     provider, sep, model = spec.partition(":")
     if not sep or not model:
         raise ValueError(f"chat model {spec!r} must look like 'provider:model'")
+    check_credentials(provider)
     return init_chat_model(model, model_provider=provider, max_tokens=2048)
