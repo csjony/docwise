@@ -8,6 +8,8 @@ Docwise is a retrieval-augmented question-answering agent for internal handbooks
 
 [![CI](https://github.com/csjony/docwise/actions/workflows/ci.yml/badge.svg)](https://github.com/csjony/docwise/actions/workflows/ci.yml)
 
+**[See a real run](https://csjony.github.io/docwise/)**: CI indexes the sample handbook, retrieves the passages the agent may cite for three questions, and runs the retrieval quality gate. Writing the answers needs a model key, so the page shows the retrieval step.
+
 ## How an answer is made
 
 ```mermaid
