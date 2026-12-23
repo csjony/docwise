@@ -87,7 +87,7 @@ def main() -> None:
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False))
     for name in ("index.html", "app.js", "demo.css"):
         shutil.copy(HERE / name, out / name)
-    print(f"demo: {len(chunks)} chunks, {len(cases)} questions, hit rate {report.hit_rate:.3f}, MRR {report.mrr:.3f}")
+    print(f"demo: {len(chunks)} chunks, {len(cases)} questions, MRR {report.mrr:.3f}")
 
 
 if __name__ == "__main__":
