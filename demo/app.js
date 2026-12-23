@@ -41,8 +41,8 @@ function search(q, k = data.top_k) {
       for (const [i] of c.vec) dot += qv[i] * c.v[i];
       return { c, score: dot / (qn * c.norm) };
     })
-    // Ties (within rounding) keep the larger id first, as LlamaIndex's heap does.
-    .sort((a, b) => (Math.abs(b.score - a.score) > 1e-9 ? b.score - a.score : a.c.id < b.c.id ? 1 : -1))
+    // Exact ties keep the larger id, as LlamaIndex's heap does.
+    .sort((a, b) => b.score - a.score || (a.c.id < b.c.id ? 1 : -1))
     .slice(0, k);
 }
 
@@ -80,9 +80,14 @@ function gate() {
     const mine = search(g.question);
     const rank = mine.findIndex((h) => g.sources.includes(h.c.source)) + 1;
     const pyRank = g.hits.findIndex((h) => g.sources.includes(byId.get(h.id)?.source)) + 1;
-    const a = mine.filter((h) => h.score > 1e-6).map((h) => `${h.c.id}:${h.score.toFixed(4)}`);
-    const b = g.hits.filter((h) => h.score > 1e-6).map((h) => `${h.id}:${h.score.toFixed(4)}`);
-    if (JSON.stringify(a) === JSON.stringify(b)) same++;
+    // Same scores, and the same passages above the last score (passages tied with the
+    // last one may be cut in either order).
+    const a = mine.filter((h) => h.score > 1e-6).map((h) => [h.c.id, h.score.toFixed(4)]);
+    const b = g.hits.filter((h) => h.score > 1e-6).map((h) => [h.id, h.score.toFixed(4)]);
+    const scores = (xs) => xs.map(([, s]) => s).join();
+    const cut = b.length ? b[b.length - 1][1] : "";
+    const above = (xs) => xs.filter(([, s]) => s !== cut).map(([id]) => id).sort().join();
+    if (scores(a) === scores(b) && above(a) === above(b)) same++;
     if (g.sources.length) {
       if (rank) { hits++; rr += 1 / rank; }
     }
