@@ -8,7 +8,11 @@ Docwise is a retrieval-augmented question-answering agent for internal handbooks
 
 [![CI](https://github.com/csjony/docwise/actions/workflows/ci.yml/badge.svg)](https://github.com/csjony/docwise/actions/workflows/ci.yml)
 
-**[See a real run](https://csjony.github.io/docwise/)**: CI indexes the sample handbook, retrieves the passages the agent may cite for three questions, and runs the retrieval quality gate. Writing the answers needs a model key, so the page shows the retrieval step.
+**[Search the handbook in your browser](https://csjony.github.io/docwise/)**: CI indexes the sample handbook and publishes the index with the page, which embeds your question with a JavaScript copy of the offline embedder and ranks the same chunk vectors LlamaIndex stored. You see the passages the agent may cite, with the words that matched, and the exact grading and answer prompts the agent would send with them. The retrieval quality gate runs live on the page too (hit rate, mean reciprocal rank and the rank of the right document for every golden question), and the page checks on load that its search returns the same passages and scores as the Python retriever. Writing the answer needs a model key, so the page stops at the prompts.
+
+| Search with highlighted matches | The quality gate |
+|---|---|
+| [![Retrieved passages for a question](https://csjony.github.io/docwise/shots/search.png)](https://csjony.github.io/docwise/) | [![Hit rate, MRR and the golden questions](https://csjony.github.io/docwise/shots/gate.png)](https://csjony.github.io/docwise/#gate) |
 
 ## How an answer is made
 

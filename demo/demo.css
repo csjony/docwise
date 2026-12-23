@@ -63,5 +63,51 @@ h2 { font-size: 18px; margin: 0 0 12px; }
 .bar { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
 .q { background: #fff; border: 1px solid #e3e6ee; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; } .q h3 { margin: 0 0 6px; } .q ol { margin: 0; padding-left: 20px; } .q li { margin: 8px 0; } .q p { margin: 4px 0 0; font-size: 14px; color: #333; }
-.term { background: #0f1720; color: #d7e0ea; border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
-.flow { background: #fff; border: 1px solid #e3e6ee; border-radius: 12px; padding: 16px; }
+.term { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+.flow { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+
+/* Docwise page */
+header.top nav { flex-wrap: wrap; }
+.small { font-size: 13px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.err { color: var(--err); } .ok { color: var(--ok); } .warn { color: var(--warn); }
+.stat.ok b { color: var(--ok); } .stat.bad b { color: var(--err); }
+.search { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .search { grid-template-columns: 1fr; } }
+.ask { display: flex; gap: 8px; }
+.ask input { font-size: 15px; padding: 10px 12px; }
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.suggest button { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; }
+.suggest button:hover { border-color: var(--accent); }
+.hits { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hits li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel-2); }
+.hits li.zero { opacity: .55; }
+.hhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.rank { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+.src { font-family: var(--mono); font-size: 12.5px; padding: 1px 8px; border-radius: 6px; background: var(--panel); }
+.sec { color: var(--muted); font-size: 12.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.hits .bar { height: 5px; margin-bottom: 8px; }
+.hits p { margin: 0; font-size: 13.5px; white-space: pre-wrap; max-height: 9.5em; overflow: auto; }
+mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.next .steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; }
+.next details summary { cursor: pointer; color: var(--accent); font-size: 13px; margin-top: 4px; }
+.term.small { font-size: 11.5px; max-height: 320px; overflow: auto; white-space: pre-wrap; }
+.verdict { font-size: 14px; margin: 14px 0 6px; }
+#parity { margin: 8px 0 0; }
+.golden td { font-size: 13.5px; }
+.golden tr[data-q] { cursor: pointer; }
+.golden tr[data-q]:hover td { background: var(--panel-2); }
+.rk { font-weight: 700; padding: 1px 8px; border-radius: 99px; font-size: 12.5px; }
+.rk.r1 { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.rk.r2, .rk.r3 { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+.rk.miss { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+.doclist { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.doc { display: grid; gap: 3px; text-align: left; padding: 12px; border-radius: var(--radius); background: var(--panel); }
+.doc:hover { border-color: var(--accent); }
+.docview { margin-top: 12px; }
+.dvhead { display: flex; justify-content: space-between; align-items: center; }
+.dvhead h3 { margin: 0; font-family: var(--mono); }
+.doctext { white-space: pre-wrap; font-size: 13.5px; line-height: 1.6; max-height: 480px; overflow: auto; margin: 10px 0 0; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+.flow { overflow-x: auto; }
