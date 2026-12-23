@@ -1,18 +1,48 @@
+<div align="center">
+
 # Docwise
 
 **Ask questions about your team's docs and get answers you can check: every claim cites its source, and when the docs don't say, Docwise says so.**
 
-Docwise is a retrieval-augmented question-answering agent for internal handbooks, runbooks and policies. A LangGraph workflow rewrites the question, retrieves passages from a LlamaIndex index, grades them, writes a cited answer and then checks that answer against the passages before anyone sees it. It ships with an HTTP API, a Streamlit chat screen, Langfuse tracing, an offline retrieval quality gate in CI, RAGAS and DeepEval suites, and Terraform for Google Cloud Run.
+<p><a href="https://csjony.github.io/docwise/"><img alt="Search the handbook" src="https://img.shields.io/badge/Search%20the%20handbook-in%20your%20browser-1e293b?style=for-the-badge"></a></p>
 
-> Portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering. The sample documents describe a made-up company.
+<p><a href="https://github.com/csjony/docwise/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csjony/docwise/actions/workflows/ci.yml/badge.svg"></a>
+<a href="https://github.com/csjony/docwise/actions/workflows/pages.yml"><img alt="Demo site build" src="https://github.com/csjony/docwise/actions/workflows/pages.yml/badge.svg"></a><br>
+<img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
+<img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white">
+<img alt="LlamaIndex" src="https://img.shields.io/badge/LlamaIndex-000000?style=flat-square">
+<img alt="RAGAS" src="https://img.shields.io/badge/RAGAS-6D28D9?style=flat-square">
+<img alt="Langfuse" src="https://img.shields.io/badge/Langfuse-0A0A0A?style=flat-square">
+<img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white">
+<img alt="Cloud Run" src="https://img.shields.io/badge/Cloud%20Run-4285F4?style=flat-square&logo=googlecloud&logoColor=white">
+<img alt="license MIT" src="https://img.shields.io/badge/license%20MIT-64748b?style=flat-square"></p>
 
-[![CI](https://github.com/csjony/docwise/actions/workflows/ci.yml/badge.svg)](https://github.com/csjony/docwise/actions/workflows/ci.yml)
+</div>
 
-**[Search the handbook in your browser](https://csjony.github.io/docwise/)**: CI indexes the sample handbook and publishes the index with the page, which embeds your question with a JavaScript copy of the offline embedder and ranks the same chunk vectors LlamaIndex stored. You see the passages the agent may cite, with the words that matched, and the exact grading and answer prompts the agent would send with them. The retrieval quality gate runs live on the page too (hit rate, mean reciprocal rank and the rank of the right document for every golden question), and the page checks on load that its search returns the same passages and scores as the Python retriever. Writing the answer needs a model key, so the page stops at the prompts.
+> Portfolio project, built with AI-assisted engineering. I designed it, reviewed every file and can walk through any part of it. The sample documents describe a made-up company.
 
-| Search with highlighted matches | The quality gate |
-|---|---|
-| [![Retrieved passages for a question](https://csjony.github.io/docwise/shots/search.png)](https://csjony.github.io/docwise/) | [![Hit rate, MRR and the golden questions](https://csjony.github.io/docwise/shots/gate.png)](https://csjony.github.io/docwise/#gate) |
+![Docwise walkthrough: searching the handbook, the quality gate and the prompt](docs/walkthrough.gif)
+
+A LangGraph workflow rewrites the question, retrieves passages from a LlamaIndex index, grades them, writes a cited answer and checks that answer against the passages before anyone sees it. It ships with an HTTP API, a Streamlit chat screen, Langfuse tracing and Terraform for Cloud Run.
+
+## For reviewers
+
+**What it shows, in 30 seconds**
+
+- An agent built as an explicit graph with retry and give-up paths, not a single prompt.
+- Evaluation taken seriously: retrieval metrics, RAGAS and DeepEval, gated in CI against golden questions.
+- Observability with Langfuse traces for every step.
+- Deployment to Google Cloud Run with Terraform.
+
+**Code worth reading**
+
+| File | Why |
+| --- | --- |
+| [`src/docwise/agent.py`](src/docwise/agent.py#L60) | The LangGraph workflow: rewrite, retrieve, grade, answer, check |
+| [`src/docwise/retriever.py`](src/docwise/retriever.py) | Retrieval over the LlamaIndex index |
+| [`src/docwise/evals/retrieval.py`](src/docwise/evals/retrieval.py) | Hit rate and MRR on golden questions |
+| [`src/docwise/evals/ragas_eval.py`](src/docwise/evals/ragas_eval.py) | RAGAS faithfulness and relevance |
+| [`tests/test_agent.py`](tests/test_agent.py) | Tests for every path through the graph |
 
 ## How an answer is made
 
