@@ -31,10 +31,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 40
         env:
-          DOCWISE_CHAT_MODEL: ollama:qwen2.5:3b
+          DOCWISE_CHAT_MODEL: ollama:qwen2.5:7b
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
-          ollama pull qwen2.5:3b
+          ollama pull qwen2.5:7b
           pip install langchain-ollama
           python demo/record_answers.py site
       - uses: actions/setup-node@v5

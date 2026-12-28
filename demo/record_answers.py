@@ -4,7 +4,7 @@ running on the CI machine (through Ollama), so the page can show real answers wi
 Writes <out-dir>/answers.json. Every answer comes from the same agent code the service runs,
 with the model named in DOCWISE_CHAT_MODEL; the page labels them as recorded, not live.
 
-Usage: DOCWISE_CHAT_MODEL=ollama:qwen2.5:3b python demo/record_answers.py <out-dir>
+Usage: DOCWISE_CHAT_MODEL=ollama:qwen2.5:7b python demo/record_answers.py <out-dir>
 """
 
 from __future__ import annotations
