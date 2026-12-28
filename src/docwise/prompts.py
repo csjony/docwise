@@ -65,10 +65,8 @@ Passages:
 )
 
 GROUNDING = (
-    """Check an answer against its source passages. For each factual claim in the
-answer, look for a sentence in the passages that states it; the wording may differ,
-and the [n] markers point to the passage to look in. The answer is grounded only if
-every claim has such a sentence. List only the claims that have none.
+    """Check an answer against its source passages. It is grounded only if every
+factual claim is supported by the passages. List any claim that is not.
 
 Question: {question}
 
