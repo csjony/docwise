@@ -92,11 +92,22 @@ function showRecorded(q) {
     return c ? `<sup class="cite" title="${esc(c.source)}">[${n}]</sup>` : m;
   });
   const sources = [...new Set(a.citations.map((c) => c.source))];
+  const held = a.held_back
+    ? `<div class="held"><p class="small"><b>Held back by the grounding check.</b> The model's last draft was:</p>
+        <blockquote>${esc(a.held_back.draft)}</blockquote>
+        <p class="muted small">The check, run by the same small model, marked ${
+          a.held_back.check && a.held_back.check.unsupported.length
+            ? `"${esc(a.held_back.check.unsupported.join("; "))}"`
+            : "the draft"
+        } as unsupported, so the agent answered that it couldn't find it rather than risk a wrong answer. The golden set expects: ${esc(a.expected)}</p></div>`
+    : "";
+  const heading = a.outcome === "answered" ? "Answer" : a.held_back ? "No answer given" : "The docs don't say";
   box.innerHTML = `<div class="rec ${a.outcome === "answered" ? "" : "nf"}">
-      <div class="rhead"><b>${a.outcome === "answered" ? "Answer" : "The docs don't say"}</b>
+      <div class="rhead"><b>${heading}</b>
         <span class="muted small">recorded ${esc(recorded.recorded)} · ${esc(recorded.model)} · ${a.seconds} s</span></div>
       <p>${answer}</p>
       ${sources.length ? `<p class="muted small">Sources: ${sources.map((x) => `<code>${esc(x)}</code>`).join(", ")}</p>` : ""}
+      ${held}
       <p class="muted small">${a.searches} search${a.searches === 1 ? "" : "es"}, ${a.drafts} draft${a.drafts === 1 ? "" : "s"}${a.outcome === "answered" ? ", checked against the passages" : ""}.</p>
     </div>
     <p class="muted small">Recorded, not live: CI ran this question through the same agent with ${esc(recorded.model)}, a small open model on the CI machine, so the page needs no API key. In production the service uses a hosted model.</p>`;

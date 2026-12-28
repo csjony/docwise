@@ -29,11 +29,16 @@ def main() -> None:
     settings = get_settings()
     agent = build_agent(settings)
     # Log each step's parsed reply, so a refusal in CI's output shows which step said no.
+    # It also keeps the last draft and the check's verdict, so the page can show a draft
+    # that the grounding check held back instead of only "not found".
     original = agent._call
+    last: dict = {}
 
     def logged(template, schema, **values):
         out = original(template, schema, **values)
         print(f"    {schema.__name__}: {out.model_dump() if out else None}", flush=True)
+        if out is not None and schema.__name__ in ("Answer", "Grounding"):
+            last[schema.__name__] = out.model_dump()
         return out
 
     agent._call = logged  # type: ignore[method-assign]
@@ -42,6 +47,7 @@ def main() -> None:
     picked = golden[: SAMPLES - 1] + [g for g in golden if not g.sources][:1]
     answers = []
     for case in picked:
+        last.clear()
         started = time.perf_counter()
         state = agent.ask(case.question, thread_id=str(uuid.uuid4()))
         answers.append(
@@ -55,6 +61,11 @@ def main() -> None:
                 "seconds": round(time.perf_counter() - started, 1),
                 "expected": case.reference,
                 "expected_sources": list(case.sources),
+                "held_back": (
+                    {"draft": last["Answer"]["answer"], "check": last.get("Grounding")}
+                    if state.get("outcome") != "answered" and "Answer" in last
+                    else None
+                ),
             }
         )
         a = answers[-1]
