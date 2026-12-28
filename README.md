@@ -19,7 +19,7 @@
 
 </div>
 
-> Portfolio project, built with AI-assisted engineering.. The sample documents describe a made-up company.
+> Portfolio project, built with AI-assisted engineering. The sample documents describe a made-up company.
 
 ![Docwise walkthrough: searching the handbook, the quality gate and the prompt](docs/walkthrough.gif)
 
