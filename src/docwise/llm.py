@@ -35,6 +35,7 @@ def make_chat_model(spec: str) -> BaseChatModel:
     check_credentials(provider)
     if provider == "ollama":
         # A local model (the demo records its sample answers this way): no key, and Ollama
-        # names the output limit num_predict. Temperature 0 keeps the JSON steps steady.
-        return init_chat_model(model, model_provider=provider, num_predict=2048, temperature=0)
+        # names the output limit num_predict. Every agent step asks for JSON, so JSON mode and
+        # temperature 0 keep a small model's replies parseable.
+        return init_chat_model(model, model_provider=provider, num_predict=2048, temperature=0, format="json")
     return init_chat_model(model, model_provider=provider, max_tokens=2048)

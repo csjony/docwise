@@ -48,7 +48,9 @@ def main() -> None:
                 "expected_sources": list(case.sources),
             }
         )
-        print(f"{answers[-1]['outcome']:>9}  {answers[-1]['seconds']:>6}s  {case.question}", flush=True)
+        a = answers[-1]
+        kept = len(state.get("relevant", []))
+        print(f"{a['outcome']:>9} {a['seconds']:>6}s kept={kept} drafts={a['drafts']} {case.question}", flush=True)
     (out / "answers.json").write_text(
         json.dumps(
             {
