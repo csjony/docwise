@@ -6,6 +6,9 @@ import { blake2b } from "https://cdn.jsdelivr.net/npm/blakejs@1.2.1/+esm";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const data = await (await fetch("data.json")).json();
+// Answers to the sample questions, recorded in CI by a small open model through the agent (optional).
+const recorded = await fetch("answers.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const recordedFor = new Map((recorded?.answers ?? []).map((a) => [a.question, a]));
 const STOP = new Set(data.stop);
 const DIM = BigInt(data.dim);
 
@@ -69,8 +72,34 @@ function run(q) {
     : shared.length
       ? `<span class="ok">${shared.length} passage${shared.length === 1 ? "" : "s"} share words with the question. The grader decides which of them actually answer it.</span>`
       : `<span class="warn">No passage shares a word with the question, so the grader has nothing to keep and Docwise answers that the docs don't cover it.</span>`;
+  showRecorded(q);
   $("grade").textContent = fill(data.prompts.grade, { question: q, passages: passages(hits), schema: data.schemas.grade });
   $("answer").textContent = fill(data.prompts.answer, { strict: "", question: q, passages: passages(hits.slice(0, Math.max(1, shared.length))), schema: data.schemas.answer });
+}
+
+// A recorded answer, when the question is one of the samples CI ran through the agent.
+function showRecorded(q) {
+  const box = $("recorded");
+  const a = recordedFor.get(q.trim());
+  if (!a) {
+    box.innerHTML = recorded
+      ? `<p class="muted small">Writing a new answer needs a language model, so for your own question this page stops at the prompts. The sample questions above have answers recorded in CI.</p>`
+      : "";
+    return;
+  }
+  const answer = esc(a.answer).replace(/\[(\d+)\]/g, (m, n) => {
+    const c = a.citations.find((x) => String(x.n) === n);
+    return c ? `<sup class="cite" title="${esc(c.source)}">[${n}]</sup>` : m;
+  });
+  const sources = [...new Set(a.citations.map((c) => c.source))];
+  box.innerHTML = `<div class="rec ${a.outcome === "answered" ? "" : "nf"}">
+      <div class="rhead"><b>${a.outcome === "answered" ? "Answer" : "The docs don't say"}</b>
+        <span class="muted small">recorded ${esc(recorded.recorded)} · ${esc(recorded.model)} · ${a.seconds} s</span></div>
+      <p>${answer}</p>
+      ${sources.length ? `<p class="muted small">Sources: ${sources.map((x) => `<code>${esc(x)}</code>`).join(", ")}</p>` : ""}
+      <p class="muted small">${a.searches} search${a.searches === 1 ? "" : "es"}, ${a.drafts} draft${a.drafts === 1 ? "" : "s"}${a.outcome === "answered" ? ", checked against the passages" : ""}.</p>
+    </div>
+    <p class="muted small">Recorded, not live: CI ran this question through the same agent with ${esc(recorded.model)}, a small open model on the CI machine, so the page needs no API key. In production the service uses a hosted model.</p>`;
 }
 
 // The golden set and the gate, recomputed here and compared with Python's results.
@@ -130,7 +159,9 @@ function openDoc(name) {
 }
 
 $("k").textContent = data.top_k;
-$("suggest").innerHTML = data.golden.slice(0, 9).map((g) => `<button type="button">${esc(g.question)}</button>`).join("");
+const chips = data.golden.slice(0, 9).map((g) => g.question);
+for (const a of recorded?.answers ?? []) if (!chips.includes(a.question)) chips.push(a.question);
+$("suggest").innerHTML = chips.map((q) => `<button type="button" class="${recordedFor.has(q) ? "has-answer" : ""}">${esc(q)}</button>`).join("");
 $("suggest").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) run(b.textContent); });
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); run($("q").value); });
 let timer;

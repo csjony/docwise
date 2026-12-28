@@ -33,4 +33,8 @@ def make_chat_model(spec: str) -> BaseChatModel:
     if not sep or not model:
         raise ValueError(f"chat model {spec!r} must look like 'provider:model'")
     check_credentials(provider)
+    if provider == "ollama":
+        # A local model (the demo records its sample answers this way): no key, and Ollama
+        # names the output limit num_predict. Temperature 0 keeps the JSON steps steady.
+        return init_chat_model(model, model_provider=provider, num_predict=2048, temperature=0)
     return init_chat_model(model, model_provider=provider, max_tokens=2048)

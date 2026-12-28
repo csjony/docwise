@@ -25,6 +25,18 @@ jobs:
         run: |
           docwise index
           python demo/build.py site
+      - name: Record answers to the sample questions with a small open model
+        # Ollama runs the model on the CI machine, so no API key is needed. If this step
+        # fails the page still publishes, showing retrieval and prompts only.
+        continue-on-error: true
+        timeout-minutes: 40
+        env:
+          DOCWISE_CHAT_MODEL: ollama:qwen2.5:3b
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama pull qwen2.5:3b
+          pip install langchain-ollama
+          python demo/record_answers.py site
       - uses: actions/setup-node@v5
         with:
           node-version: 24
