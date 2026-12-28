@@ -84,7 +84,7 @@ function showRecorded(q) {
   if (!a) {
     box.innerHTML = recorded
       ? `<p class="muted small">Writing a new answer needs a language model, so for your own question this page stops at the prompts. The sample questions above have answers recorded in CI.</p>`
-      : "";
+      : `<p class="muted small">Writing the answer needs a language model and an API key, so this page stops at the prompts.</p>`;
     return;
   }
   const answer = esc(a.answer).replace(/\[(\d+)\]/g, (m, n) => {
