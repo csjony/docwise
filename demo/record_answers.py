@@ -50,7 +50,8 @@ def main() -> None:
         )
         a = answers[-1]
         kept = len(state.get("relevant", []))
-        print(f"{a['outcome']:>9} {a['seconds']:>6}s kept={kept} drafts={a['drafts']} {case.question}", flush=True)
+        line = f"{a['outcome']:>9} {a['seconds']:>6}s kept={kept} drafts={a['drafts']}"
+        print(f"{line} {case.question}", flush=True)
     (out / "answers.json").write_text(
         json.dumps(
             {
