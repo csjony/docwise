@@ -28,6 +28,15 @@ def main() -> None:
     out = Path(sys.argv[1])
     settings = get_settings()
     agent = build_agent(settings)
+    # Log each step's parsed reply, so a refusal in CI's output shows which step said no.
+    original = agent._call
+
+    def logged(template, schema, **values):
+        out = original(template, schema, **values)
+        print(f"    {schema.__name__}: {out.model_dump() if out else None}", flush=True)
+        return out
+
+    agent._call = logged  # type: ignore[method-assign]
     golden = load_golden(ROOT / "evals" / "golden.jsonl")
     # The page's first suggestions, plus one question the docs don't answer.
     picked = golden[: SAMPLES - 1] + [g for g in golden if not g.sources][:1]
