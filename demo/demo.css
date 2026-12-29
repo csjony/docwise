@@ -8,7 +8,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root { --bg: #f6f7fb; --panel: #fff; --panel-2: #eef1f8; --line: #dde2ee; --text: #121826;
-          --muted: #5b6680; --accent: #2f6fe4; --accent-2: #1f8fd6; --ok: #137344; --warn: #a96b00; --err: #c8323f;
+          --muted: #5b6680; --accent: #2f6fe4; --accent-2: #1f8fd6; --ok: #137344; --warn: #8a5600; --err: #c8323f;
           color-scheme: light; }
 }
 * { box-sizing: border-box; }
