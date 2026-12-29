@@ -1,18 +1,18 @@
 /* Shared look for the portfolio demo pages (one copy per repo, kept in sync by hand). */
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 :root {
-  --bg: #0b1020; --panel: #121a2f; --panel-2: #182240; --line: #263357;
-  --text: #e8ecf6; --muted: #9aa6c4; --accent: #6ea8ff; --accent-2: #8bd5ff;
-  --ok: #4fd18b; --warn: #ffc65c; --err: #ff6b7a; --radius: 12px;
+  /* Docwise: a warm paper page, ink text, one blue for links and citations, yellow for what matched. */
+  --bg: #f7f5ef; --panel: #fff; --panel-2: #f2efe6; --line: #e5e0d3; --text: #1d1b16;
+  --muted: #625c50; --accent: #2a55c0; --accent-2: #1d4fa8; --ok: #137344; --warn: #8a5600; --err: #b42318; --radius: 12px;
+  --hl: #ffe7a3;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root { --bg: #f6f7fb; --panel: #fff; --panel-2: #eef1f8; --line: #dde2ee; --text: #121826;
-          --muted: #5b6680; --accent: #2f6fe4; --accent-2: #1f8fd6; --ok: #137344; --warn: #8a5600; --err: #c8323f;
-          color-scheme: light; }
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+body { margin: 0; font: 15px/1.55 "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
 a { color: var(--accent); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 header.top { border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -20,8 +20,8 @@ header.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 60
 .brand { font-weight: 700; font-size: 18px; letter-spacing: .2px; color: var(--text); text-decoration: none; }
 .brand small { color: var(--muted); font-weight: 500; margin-left: 8px; font-size: 13px; }
 header.top nav { margin-left: auto; display: flex; gap: 14px; font-size: 14px; }
-.hero { padding: 36px 0 18px; }
-.hero h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
+.hero { padding: 26px 0 14px; }
+.hero h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; }
 .hero p { margin: 0; color: var(--muted); max-width: 760px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
@@ -139,3 +139,22 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--panel-2); 
 .flowline li.end { border-color: var(--ok); }
 .loops { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; display: grid; gap: 4px; }
 .loops b { color: inherit; font-weight: 600; }
+
+.suggest .try { font-size: 12.5px; color: var(--muted); align-self: center; margin-right: 2px; }
+.suggest .rest { display: contents; } .suggest .rest[hidden] { display: none; }
+.suggest .more { border-style: dashed; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#built .chips { margin-top: 10px; }
+
+/* Identity */
+.brand { display: inline-flex; align-items: center; gap: 9px; }
+.brand .mk { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.brand .mk svg { width: 16px; height: 16px; }
+header.top nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+header.top nav a:hover { color: var(--text); }
+.hero h1 { font-weight: 700; }
+.hero .plain { color: var(--muted); font-size: 16px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+mark, .hl { background: var(--hl); color: inherit; border-radius: 3px; }
+mark { background: var(--hl); }
+.hits-h .small { font-weight: 400; }

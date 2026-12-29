@@ -189,8 +189,15 @@ const chips = data.golden.slice(0, 9).map((g) => g.question);
 for (const a of recorded?.answers ?? []) if (!chips.includes(a.question)) chips.push(a.question);
 // Questions with a recorded answer first, so the chips lead with what the agent actually answered.
 chips.sort((a, b) => (recordedFor.get(b)?.outcome === "answered") - (recordedFor.get(a)?.outcome === "answered"));
-$("suggest").innerHTML = chips.map((q) => `<button type="button" class="${recordedFor.get(q)?.outcome === "answered" ? "has-answer" : ""}">${esc(q)}</button>`).join("");
-$("suggest").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) run(b.textContent); });
+// Four questions in view, the answered ones first; the rest one click away, so the answer stays on the first screen.
+const chip = (q) => `<button type="button" class="${recordedFor.get(q)?.outcome === "answered" ? "has-answer" : ""}">${esc(q)}</button>`;
+$("suggest").innerHTML = `<span class="try">Try</span>${chips.slice(0, 4).map(chip).join("")}${chips.length > 4 ? `<button type="button" class="more" aria-expanded="false">${chips.length - 4} more questions</button><span class="rest" hidden>${chips.slice(4).map(chip).join("")}</span>` : ""}`;
+$("suggest").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.classList.contains("more")) { const rest = $("suggest").querySelector(".rest"); rest.hidden = !rest.hidden; b.setAttribute("aria-expanded", String(!rest.hidden)); b.textContent = rest.hidden ? `${chips.length - 4} more questions` : "Fewer questions"; return; }
+  run(b.textContent);
+});
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); run($("q").value); });
 let timer;
 $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => run($("q").value), 200); });
