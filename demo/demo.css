@@ -116,7 +116,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--panel-2); 
 .recorded .rec.nf { border-left-color: var(--warn); }
 .recorded .rhead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 .recorded .rec p { margin: 6px 0 0; }
-.recorded .cite { color: var(--accent); font-size: 11px; }
+.recorded .cite { color: var(--accent); font-size: 12px; font-weight: 700; margin-left: 2px; }
 .suggest button.has-answer::after { content: " ●"; color: var(--ok); font-size: 9px; vertical-align: 2px; }
 
 .held { margin: .4rem 0; }

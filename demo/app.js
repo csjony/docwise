@@ -102,7 +102,9 @@ function showRecorded(q) {
       : `<p class="muted small">Writing the answer needs a language model and an API key, so this page stops at the prompts.</p>`;
     return;
   }
-  const answer = esc(a.answer).replace(/\[(\d+)\]/g, (m, n) => {
+  // The agent returns its [n] markers as citations; where the text itself carries none, they go after the answer.
+  const text = /\[\d+\]/.test(a.answer) || !a.citations.length ? a.answer : `${a.answer.trim()} ${a.citations.map((c) => `[${c.n}]`).join("")}`;
+  const answer = esc(text).replace(/\[(\d+)\]/g, (m, n) => {
     const c = a.citations.find((x) => String(x.n) === n);
     return c ? `<sup class="cite" title="${esc(c.source)}">[${n}]</sup>` : m;
   });
@@ -118,14 +120,13 @@ function showRecorded(q) {
     : "";
   const heading = a.outcome === "answered" ? "Answer" : a.held_back ? "No answer given" : "The docs don't say";
   box.innerHTML = `<div class="rec ${a.outcome === "answered" ? "" : "nf"}">
-      <div class="rhead"><b>${heading}</b>
-        <span class="muted small">recorded ${esc(recorded.recorded)} · ${esc(recorded.model)} · ${a.seconds} s</span></div>
+      <div class="rhead"><b>${heading}</b></div>
       <p>${answer}</p>
       ${sources.length ? `<p class="muted small">Sources: ${sources.map((x) => `<code>${esc(x)}</code>`).join(", ")}</p>` : ""}
       ${held}
       <p class="muted small">${a.searches} search${a.searches === 1 ? "" : "es"}, ${a.drafts} draft${a.drafts === 1 ? "" : "s"}${a.outcome === "answered" ? ", checked against the passages" : ""}.</p>
     </div>
-    <p class="muted small">Recorded, not live: CI ran this question through the same agent with ${esc(recorded.model)}, a small open model on the CI machine, so the page needs no API key. In production the service uses a hosted model.</p>`;
+    <p class="muted small">Recorded, not live: on ${esc(String(recorded.recorded).slice(0, 10))} CI ran this question through the same agent with ${esc(recorded.model)}, a small open model on the build machine's processor, so the page needs no API key. In production the service uses a hosted model, which answers in a few seconds.</p>`;
 }
 
 // The golden set and the gate, recomputed here and compared with Python's results.
