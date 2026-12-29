@@ -99,9 +99,9 @@ mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inhe
 .golden tr[data-q] { cursor: pointer; }
 .golden tr[data-q]:hover td { background: var(--panel-2); }
 .rk { font-weight: 700; padding: 1px 8px; border-radius: 99px; font-size: 12.5px; }
-.rk.r1 { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
-.rk.r2, .rk.r3 { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
-.rk.miss { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+.rk.r1 { background: color-mix(in srgb, var(--ok) 10%, transparent); color: var(--ok); }
+.rk.r2, .rk.r3 { background: color-mix(in srgb, var(--warn) 10%, transparent); color: var(--warn); }
+.rk.miss { background: color-mix(in srgb, var(--err) 10%, transparent); color: var(--err); }
 .doclist { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .doc { display: grid; gap: 3px; text-align: left; padding: 12px; border-radius: var(--radius); background: var(--panel); }
 .doc:hover { border-color: var(--accent); }
