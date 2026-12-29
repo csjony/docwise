@@ -15,16 +15,19 @@
 <main class="wrap">
   <section class="hero">
     <h1>Answers about your team's docs that you can check.</h1>
-    <p>Docwise is a question-answering agent for handbooks, runbooks and policies. A LangGraph workflow rewrites the question, retrieves passages from a LlamaIndex index, drops the ones that aren't relevant, writes an answer that cites them, and checks that answer against the passages before anyone sees it. When the docs don't say, Docwise says so.</p>
+    <p class="plain">Ask a question about a company handbook and get a short answer that points to the exact passage it came from. When the handbook doesn't cover it, Docwise says so instead of guessing.</p>
+    <p class="muted">How it works: A LangGraph workflow rewrites the question, retrieves passages from a LlamaIndex index, drops the ones that aren't relevant, writes an answer that cites them, and checks that answer against the passages before anyone sees it. When the docs don't say, Docwise says so.</p>
     <div class="chips"><span class="chip">Python</span><span class="chip">LangGraph</span><span class="chip">LangChain</span><span class="chip">LlamaIndex</span><span class="chip">RAGAS, DeepEval</span><span class="chip">Langfuse</span><span class="chip">Streamlit</span><span class="chip">FastAPI</span><span class="chip">Terraform, Cloud Run</span></div>
   </section>
 
   <section id="search" class="grid search">
     <div class="panel">
-      <h2>Search the handbook</h2>
-      <p class="muted small">The index CI built from a made-up company's handbook, searched in your browser with the same offline embedder the tests use. These are the passages the agent may cite.</p>
+      <h2>Ask the handbook</h2>
+      <p class="muted small">A made-up company's handbook: expenses, leave, on-call, incidents, deploys and security. Pick a question or type your own.</p>
       <form id="ask" class="ask"><label class="sr" for="q">Question</label><input id="q" autocomplete="off" placeholder="Ask about leave, expenses, deploys, on-call…"><button class="primary">Search</button></form>
       <div id="suggest" class="suggest"></div>
+      <div id="recorded" class="recorded" aria-live="polite"></div>
+      <h3 class="hits-h">Passages it found <span class="muted small">searched in your browser with the same index CI built</span></h3>
       <ol id="hits" class="hits"></ol>
     </div>
     <aside class="panel next">
@@ -37,7 +40,6 @@
         <li><b>Check</b> the answer against the passages; an unsupported claim means one stricter retry, then "the docs don't say".</li>
       </ol>
       <p id="verdict" class="verdict"></p>
-      <div id="recorded" class="recorded"></div>
       <p class="muted small">The prompts above are filled in exactly as the agent's code fills them.</p>
     </aside>
   </section>
@@ -59,26 +61,20 @@
 
   <section id="agent">
     <h2>How an answer is made</h2>
-    <div class="flow panel"><pre class="mermaid">
-flowchart LR
-    Q([question]) --> RW[rewrite query]
-    RW --> RT[retrieve top-k]
-    RT --> GR{grade passages}
-    GR -- none relevant, attempts left --> RW
-    GR -- none relevant --> NF([not found])
-    GR -- relevant --> AN[answer with citations]
-    AN --> CK{grounded?}
-    CK -- yes --> OK([answer + sources])
-    CK -- no, attempts left --> AN
-    CK -- no --> NF
-    </pre></div>
+    <div class="flow panel">
+      <ol class="flowline" aria-label="The steps, in order">
+        <li><b>Question</b></li><li><b>Rewrite</b><span>into a search query</span></li><li><b>Retrieve</b><span>the top passages</span></li>
+        <li class="gate"><b>Grade</b><span>keep only passages that help</span></li><li><b>Answer</b><span>with [n] citations</span></li>
+        <li class="gate"><b>Check</b><span>every claim against the passages</span></li><li class="end"><b>Answer and sources</b></li>
+      </ol>
+      <ul class="loops">
+        <li><b>Grade finds nothing relevant:</b> rewrite and search once more, then answer that the docs don't say.</li>
+        <li><b>Check finds an unsupported claim:</b> one stricter retry, then answer that the docs don't say.</li>
+      </ul>
+    </div>
   </section>
 </main>
 <footer class="wrap">Docwise is a portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering. The sample documents describe a made-up company.</footer>
 <script type="module" src="app.js"></script>
-<script type="module">
-  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-  mermaid.initialize({ startOnLoad: true, theme: matchMedia('(prefers-color-scheme: light)').matches ? 'neutral' : 'dark' });
-</script>
 </body>
 </html>

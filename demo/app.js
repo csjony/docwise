@@ -1,7 +1,7 @@
 // Docwise demo: searches the index CI built, in the browser. Queries are embedded
 // with a JavaScript copy of docwise.embeddings.HashEmbedding (BLAKE2b hashing of
 // word unigrams and bigrams); chunk vectors are the ones LlamaIndex stored.
-import { blake2b } from "https://cdn.jsdelivr.net/npm/blakejs@1.2.1/+esm";
+import { blake2b } from "./blake2b.mjs";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -57,21 +57,36 @@ function highlight(text, q) {
   return esc(text).replace(/[A-Za-z0-9]+/g, (w) => (words.has(w.toLowerCase()) ? `<mark>${w}</mark>` : w));
 }
 
+// How close a passage is, in words: relative to the best passage for this question.
+function matchLabel(score, top) {
+  if (score <= 1e-6) return "No match";
+  const r = score / top;
+  return r > 0.85 ? "Best match" : r > 0.5 ? "Close match" : "Weak match";
+}
+// A passage as it reads in the handbook: Markdown headings shown as headings, not as "##" marks.
+function passageHtml(text, q) {
+  return text.split("\n").filter((l) => l.trim()).map((line) => {
+    const m = line.match(/^(#{1,6})\s+(.*)$/);
+    return m ? `<p class="ph">${highlight(m[2], q)}</p>` : `<p>${highlight(line, q)}</p>`;
+  }).join("");
+}
+
 function run(q) {
   $("q").value = q;
   const hits = search(q);
   const top = Math.max(1e-9, hits[0]?.score || 0);
-  $("hits").innerHTML = hits.map((h, i) => `<li class="${h.score > 0 ? "" : "zero"}">
+  $("hits").innerHTML = hits.filter((h) => h.score > 1e-6).map((h, i) => `<li class="${h.score > 0 ? "" : "zero"}">
       <div class="hhead"><span class="rank">${i + 1}</span><button type="button" class="src" data-doc="${esc(h.c.source)}">${esc(h.c.source)}</button>
-      <span class="sec">${esc(h.c.section.replace(/^\/|\/$/g, "").replace(/\//g, " › "))}</span><span class="score">${h.score.toFixed(4)}</span></div>
-      <div class="bar"><i style="width:${Math.max(0, (100 * h.score) / top).toFixed(1)}%"></i></div>
-      <p>${highlight(h.c.text, q)}</p></li>`).join("");
+      <span class="sec">${esc(h.c.section.replace(/^\/|\/$/g, "").replace(/\//g, " › "))}</span><span class="score" title="Similarity ${h.score.toFixed(4)}">${matchLabel(h.score, top)}</span></div>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.max(0, (100 * h.score) / top).toFixed(1)}%"></i></div>
+      ${passageHtml(h.c.text, q)}</li>`).join("");
   const shared = hits.filter((h) => h.score > 0);
   $("verdict").innerHTML = !tokens(q).length
     ? ""
     : shared.length
       ? `<span class="ok">${shared.length} passage${shared.length === 1 ? "" : "s"} share words with the question. The grader decides which of them actually answer it.</span>`
       : `<span class="warn">No passage shares a word with the question, so the grader has nothing to keep and Docwise answers that the docs don't cover it.</span>`;
+  if (!hits.some((h) => h.score > 1e-6)) $("hits").innerHTML = '<li class="none">No passage in the handbook shares a word with this question.</li>';
   showRecorded(q);
   $("grade").textContent = fill(data.prompts.grade, { question: q, passages: passages(hits), schema: data.schemas.grade });
   $("answer").textContent = fill(data.prompts.answer, { strict: "", question: q, passages: passages(hits.slice(0, Math.max(1, shared.length))), schema: data.schemas.answer });
@@ -83,7 +98,7 @@ function showRecorded(q) {
   const a = recordedFor.get(q.trim());
   if (!a) {
     box.innerHTML = recorded
-      ? `<p class="muted small">Writing a new answer needs a language model, so for your own question this page stops at the prompts. The sample questions above have answers recorded in CI.</p>`
+      ? `<div class="rec own"><b>Passages found, answer not written here</b><p class="small">Writing a new answer needs a language model, which this page doesn't run. The questions marked with a dot above have answers the agent wrote in CI; the passages below are what it would cite for yours.</p></div>`
       : `<p class="muted small">Writing the answer needs a language model and an API key, so this page stops at the prompts.</p>`;
     return;
   }
@@ -172,7 +187,9 @@ function openDoc(name) {
 $("k").textContent = data.top_k;
 const chips = data.golden.slice(0, 9).map((g) => g.question);
 for (const a of recorded?.answers ?? []) if (!chips.includes(a.question)) chips.push(a.question);
-$("suggest").innerHTML = chips.map((q) => `<button type="button" class="${recordedFor.has(q) ? "has-answer" : ""}">${esc(q)}</button>`).join("");
+// Questions with a recorded answer first, so the chips lead with what the agent actually answered.
+chips.sort((a, b) => (recordedFor.get(b)?.outcome === "answered") - (recordedFor.get(a)?.outcome === "answered"));
+$("suggest").innerHTML = chips.map((q) => `<button type="button" class="${recordedFor.get(q)?.outcome === "answered" ? "has-answer" : ""}">${esc(q)}</button>`).join("");
 $("suggest").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) run(b.textContent); });
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); run($("q").value); });
 let timer;
@@ -181,5 +198,8 @@ $("golden").addEventListener("click", (e) => { const tr = e.target.closest("tr[d
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-doc]"); if (b) openDoc(b.dataset.doc); });
 docs();
 gate();
-run("Can I deploy on a Friday afternoon?");
+// Open on a question the agent answered in CI, so the first thing a visitor sees is a cited answer.
+const firstAnswered = (recorded?.answers ?? []).find((a) => a.outcome === "answered" && /hotel|deploy|leave/i.test(a.question))
+  ?? (recorded?.answers ?? []).find((a) => a.outcome === "answered");
+run(firstAnswered?.question ?? "What is the hotel limit in London?");
 document.body.dataset.ready = "1";

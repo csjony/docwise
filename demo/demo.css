@@ -8,7 +8,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root { --bg: #f6f7fb; --panel: #fff; --panel-2: #eef1f8; --line: #dde2ee; --text: #121826;
-          --muted: #5b6680; --accent: #2f6fe4; --accent-2: #1f8fd6; --ok: #188a52; --warn: #a96b00; --err: #c8323f;
+          --muted: #5b6680; --accent: #2f6fe4; --accent-2: #1f8fd6; --ok: #137344; --warn: #a96b00; --err: #c8323f;
           color-scheme: light; }
 }
 * { box-sizing: border-box; }
@@ -121,3 +121,21 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--panel-2); 
 
 .held { margin: .4rem 0; }
 .held blockquote { margin: .3rem 0; padding: .4rem .7rem; border-left: 3px solid var(--line, #ccc); }
+.hero .plain { font-size: 19px; line-height: 1.5; max-width: 46em; margin: 10px 0 6px; color: var(--ink, inherit); }
+.hits p { max-height: none; white-space: normal; margin: 0 0 4px; }
+.hits .ph { font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
+.score { font-family: inherit; font-size: 12px; font-weight: 600; }
+.hits li .score { margin-left: auto; }
+.hits li.none { color: var(--muted); background: none; border-style: dashed; }
+.hits-h { font-size: 14px; margin: 18px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.recorded { margin-top: 14px; }
+.rec.own { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; }
+.rec.own p { margin: 4px 0 0; color: var(--muted); }
+.flowline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 26px; }
+.flowline li { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: grid; min-width: 110px; background: var(--panel-2); }
+.flowline li span { font-size: 12.5px; color: var(--muted); }
+.flowline li:not(:last-child)::after { content: "→"; position: absolute; right: -20px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.flowline li.gate { border-style: dashed; }
+.flowline li.end { border-color: var(--ok); }
+.loops { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; display: grid; gap: 4px; }
+.loops b { color: inherit; font-weight: 600; }

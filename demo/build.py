@@ -85,7 +85,7 @@ def main() -> None:
         },
     }
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False))
-    for name in ("index.html", "app.js", "demo.css"):
+    for name in ("index.html", "app.js", "demo.css", "blake2b.mjs"):
         shutil.copy(HERE / name, out / name)
     print(f"demo: {len(chunks)} chunks, {len(cases)} questions, MRR {report.mrr:.3f}")
 
