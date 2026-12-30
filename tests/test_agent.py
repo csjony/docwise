@@ -1,6 +1,8 @@
 import json
 
-from docwise.agent import NOT_FOUND, Agent, unsupported
+import pytest
+
+from docwise.agent import NOT_FOUND, Agent, full_sentence, unsupported
 from docwise.prompts import STRICT, Claim
 
 from .conftest import ScriptedChatModel
@@ -137,3 +139,34 @@ def test_the_check_needs_a_real_quote_and_real_numbers():
     assert unsupported("Capped [1]", [changed], LONDON) == ["c"]
     # Whatever the model says, a number the passages don't have is refused.
     assert unsupported("London hotels: 350 EUR [1].", [ok], LONDON) == ["350"]
+
+
+@pytest.mark.parametrize(
+    ("answer", "claim", "verdict", "outcome"),
+    [
+        ("250 EUR per night [1].", "Hotels are capped at 250 EUR per night in London", True, "answered"),
+        # The same trick the other way round: every word is there, in order, and it's wrong.
+        ("180 EUR per night [1].", "Hotels are capped at 180 EUR per night in London", False, "not_found"),
+    ],
+)
+def test_a_shortened_quote_is_checked_against_the_whole_sentence(retriever, answer, claim, verdict, outcome):
+    agent, model = make(
+        retriever,
+        j(query="hotels capped per night in London"),
+        j(relevant=[1]),
+        j(answer=answer, citations=[1]),
+        check(claim, claim),
+        j(supported=verdict),
+        max_attempts=1,
+    )
+    state = agent.ask("What's the hotel limit in London?", thread_id=f"t-short-{outcome}")
+    assert state["outcome"] == outcome
+    # It was shown the sentence as the handbook has it, not as it was quoted.
+    assert "180 EUR per night in most cities and 250 EUR per night in London" in model.prompts[-1]
+
+
+def test_a_quote_is_only_completed_from_one_sentence():
+    text = f"{LONDON}. Trains are booked in second class."
+    assert full_sentence("capped at 250 EUR per night in London", text) == f"{LONDON}."
+    assert full_sentence("Hotels are booked in second class", text) is None
+    assert full_sentence("in London", text) is None

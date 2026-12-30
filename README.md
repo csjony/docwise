@@ -67,7 +67,7 @@ flowchart LR
 | Rewrite | Follow-ups like "can I carry them over?" become a standalone search using the last turns (LangGraph checkpointer per conversation). A failed search is retried with different words. |
 | Grade | Passages that only share words with the question are dropped before the model writes anything. |
 | Answer | The model may use only the graded passages and must cite them as `[n]`. Citations to passages that do not exist are removed. |
-| Grounding check | A second call lists each claim with the sentence that supports it. Code then checks that the quoted sentence really is in the passages and that every number in the answer is too, so the model's word alone isn't enough. An ungrounded answer is rewritten once under stricter instructions, then Docwise declines. |
+| Grounding check | A second call lists each claim with the sentence that supports it. Code then checks that the quoted sentence really is in the passages and that every number in the answer is too, so the model's word alone isn't enough. A quote with words left out doesn't count as it stands: the model is shown the whole sentence and asked again. An ungrounded answer is rewritten once under stricter instructions, then Docwise declines. |
 | Fail safe | Every step asks for JSON. A reply that does not parse counts as "not relevant" or "not grounded", so an unchecked answer is never shown. |
 
 ## Quick start

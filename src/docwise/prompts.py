@@ -26,6 +26,10 @@ class Grounding(BaseModel):
     claims: list[Claim] = Field(description="Every factual claim in the answer")
 
 
+class Verdict(BaseModel):
+    supported: bool = Field(description="True only if the sentence says what the claim says")
+
+
 JSON_RULE = "Reply with one JSON object only, no prose and no code fences. Schema: {schema}"
 
 REWRITE = (
@@ -81,6 +85,19 @@ Answer: {answer}
 
 Passages:
 {passages}
+
+"""
+    + JSON_RULE
+)
+
+SENTENCE = (
+    """Read the whole sentence, every part of it. Does it say what the claim says?
+If a figure in the sentence belongs to something else than the claim is about,
+the answer is no.
+
+Sentence: {sentence}
+
+Claim: {claim}
 
 """
     + JSON_RULE

@@ -130,6 +130,7 @@ function fromAgent(a, found) {
     if (s.step === "SearchQuery") return `Searched the handbook for “${esc(s.query)}”.`;
     if (s.step === "Relevance") return s.relevant.length ? `Found ${a.found} passages and kept ${s.relevant.length === 1 ? "the one that answers it" : `the ${s.relevant.length} that help`}.` : "Found passages that share words with it, but none that answers it.";
     if (s.step === "Answer") return i && a.steps.slice(0, i).some((x) => x.step === "Answer") ? "Wrote it again, more strictly." : "Wrote an answer from that alone.";
+    if (s.step === "Verdict") return `The quote had left words out, so it read the whole sentence again: ${s.supported ? "it does say so" : "it doesn't say so"}.`;
     const quoted = s.claims.filter((c) => c.supported && c.quote);
     return quoted.length === s.claims.length && s.claims.length
       ? `Checked ${s.claims.length === 1 ? "the claim" : `all ${s.claims.length} claims`} against a sentence in the handbook.`

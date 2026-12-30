@@ -40,6 +40,18 @@ def _plain(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
+def full_sentence(quote: str, passages: str) -> str | None:
+    """The sentence a shortened quote was taken from: same words, same order, some left out."""
+    wanted = _plain(quote).split()
+    if len(wanted) < 4:
+        return None
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", passages):
+        words = iter(_plain(sentence).split())
+        if all(w in words for w in wanted):
+            return sentence.strip()
+    return None
+
+
 def unsupported(answer: str, claims: list[prompts.Claim], passages: str) -> list[str]:
     """What in the answer the passages don't back up.
 
@@ -205,8 +217,19 @@ class Agent:
             passages=self._passages(state["relevant"]),
         )
         passages = "\n".join(d.page_content for d in state["relevant"])
-        claims = out.claims if out else []
+        claims = [self._in_full(c, passages) for c in out.claims] if out else []
         return {"grounded": bool(claims) and not unsupported(state["answer"], claims, passages)}
+
+    def _in_full(self, claim: prompts.Claim, passages: str) -> prompts.Claim:
+        """A quote with its middle left out can change what a sentence says, so it doesn't count
+        as it stands: the model is shown the whole sentence and asked about the claim again."""
+        if not claim.supported or _plain(claim.quote) in _plain(passages):
+            return claim
+        sentence = full_sentence(claim.quote, passages)
+        if sentence is None:
+            return claim
+        out = self._call(prompts.SENTENCE, prompts.Verdict, sentence=sentence, claim=claim.claim)
+        return prompts.Claim(claim=claim.claim, quote=sentence, supported=bool(out and out.supported))
 
     def _after_check(self, state: State) -> str:
         if state["grounded"]:
