@@ -1,13 +1,21 @@
 import json
 
-from docwise.agent import NOT_FOUND, Agent
-from docwise.prompts import STRICT
+from docwise.agent import NOT_FOUND, Agent, unsupported
+from docwise.prompts import STRICT, Claim
 
 from .conftest import ScriptedChatModel
 
 
 def j(**kw):
     return json.dumps(kw)
+
+
+def check(claim, quote, supported=True):
+    return j(claims=[{"claim": claim, "quote": quote, "supported": supported}])
+
+
+LONDON = "Hotels are capped at 180 EUR per night in most cities and 250 EUR per night in London"
+FRIDAY = "There are no deploys on Fridays or on the day before a public holiday"
 
 
 def make(retriever, *replies, max_attempts=2):
@@ -21,7 +29,7 @@ def test_answers_with_citations(retriever):
         j(query="hotels capped per night in London"),
         j(relevant=[1]),
         j(answer="Hotels in London are capped at 250 EUR per night [1].", citations=[1, 9]),
-        j(grounded=True, unsupported=[]),
+        check("London hotels are capped at 250 EUR", LONDON),
     )
     state = agent.ask("What's the hotel limit in London?", thread_id="t-answer")
     assert state["outcome"] == "answered"
@@ -54,9 +62,9 @@ def test_ungrounded_answer_is_redone_strictly(retriever):
         j(query="friday deploys"),
         j(relevant=[1]),
         j(answer="Fridays are fine after 18:00 [1].", citations=[1]),
-        j(grounded=False, unsupported=["Fridays are fine after 18:00"]),
+        check("Fridays are fine after 18:00", "", supported=False),
         j(answer="No deploys on Fridays, except SEV1 or SEV2 fixes [1].", citations=[1]),
-        j(grounded=True, unsupported=[]),
+        check("No deploys on Fridays", FRIDAY),
     )
     state = agent.ask("Can I deploy on Friday?", thread_id="t-strict")
     assert state["outcome"] == "answered"
@@ -70,9 +78,10 @@ def test_gives_up_after_repeated_ungrounded_answers(retriever):
         j(query="q"),
         j(relevant=[1]),
         j(answer="made up [1]", citations=[1]),
-        j(grounded=False, unsupported=["made up"]),
+        check("made up", "", supported=False),
         j(answer="still made up [1]", citations=[1]),
-        j(grounded=True, unsupported=["still made up"]),
+        # The model says it's supported, but the sentence it quotes isn't in the passages.
+        check("still made up", "Everything made up is true."),
     )
     state = agent.ask("Can I deploy on Friday?", thread_id="t-giveup")
     assert state["outcome"] == "not_found"
@@ -106,13 +115,25 @@ def test_follow_up_sees_earlier_turn(retriever):
         j(query="annual leave days"),
         j(relevant=[1]),
         j(answer="25 days [1].", citations=[1]),
-        j(grounded=True, unsupported=[]),
+        check("25 days", "Full-time staff get 25 days of paid annual leave per calendar year"),
         j(query="carry over unused annual leave"),
         j(relevant=[1]),
         j(answer="Up to 5 days, used by 31 March [1].", citations=[1]),
-        j(grounded=True, unsupported=[]),
+        check("5 days by 31 March", "Up to 5 unused days can be carried over to the next year"),
     )
     agent.ask("How many leave days do I get?", thread_id="t-chat")
     state = agent.ask("Can I carry them over?", thread_id="t-chat")
     assert "Q: How many leave days do I get?" in model.prompts[4]
     assert len(state["history"]) == 2
+
+
+def test_the_check_needs_a_real_quote_and_real_numbers():
+    ok = Claim(claim="London is capped at 250", quote=LONDON, supported=True)
+    assert unsupported("London hotels: 250 EUR [1].", [ok], LONDON) == []
+    # A quote may differ in case, spacing and punctuation, but not in words.
+    near = Claim(claim="c", quote="hotels are capped  at 180 eur per night in most cities", supported=True)
+    assert unsupported("180 EUR [1]", [near], LONDON) == []
+    changed = Claim(claim="c", quote=LONDON.replace("250", "350"), supported=True)
+    assert unsupported("Capped [1]", [changed], LONDON) == ["c"]
+    # Whatever the model says, a number the passages don't have is refused.
+    assert unsupported("London hotels: 350 EUR [1].", [ok], LONDON) == ["350"]

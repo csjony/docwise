@@ -43,9 +43,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Check the page in a browser and take screenshots
+      - name: Use the page on a desktop and a phone, with pictures
         run: |
-          npm i --no-save playwright@1.63.0
+          npm i --no-save playwright@1.63.0 @axe-core/playwright@4.11.0
           npx playwright install --with-deps chromium
           (cd site && python -m http.server 8080 >/dev/null 2>&1 &)
           mkdir -p site/shots

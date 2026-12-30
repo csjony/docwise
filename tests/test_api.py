@@ -21,7 +21,15 @@ def client(retriever, settings):
             j(query="annual leave days for full-time staff"),
             j(relevant=[1]),
             j(answer="25 days [1].", citations=[1]),
-            j(grounded=True, unsupported=[]),
+            j(
+                claims=[
+                    {
+                        "claim": "25 days",
+                        "quote": "Full-time staff get 25 days of paid annual leave per calendar year",
+                        "supported": True,
+                    }
+                ]
+            ),
         ],
         prompts=[],
     )

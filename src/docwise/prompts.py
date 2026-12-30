@@ -16,9 +16,14 @@ class Answer(BaseModel):
     citations: list[int] = Field(description="Numbers of the passages the answer relies on")
 
 
+class Claim(BaseModel):
+    claim: str = Field(description="One factual claim the answer makes")
+    quote: str = Field(description="The sentence in the passages that says so, word for word, or empty")
+    supported: bool = Field(description="True only if the quote says what the claim says")
+
+
 class Grounding(BaseModel):
-    grounded: bool
-    unsupported: list[str] = Field(default_factory=list, description="Claims the passages do not support")
+    claims: list[Claim] = Field(description="Every factual claim in the answer")
 
 
 JSON_RULE = "Reply with one JSON object only, no prose and no code fences. Schema: {schema}"
@@ -65,8 +70,10 @@ Passages:
 )
 
 GROUNDING = (
-    """Check an answer against its source passages. It is grounded only if every
-factual claim is supported by the passages. List any claim that is not.
+    """Check an answer against its source passages. List every factual claim it
+makes. For each, first copy the sentence from the passages that says so, word for
+word, then say whether that sentence supports the claim. If no sentence does,
+leave the quote empty and mark the claim as not supported.
 
 Question: {question}
 

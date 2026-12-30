@@ -4,7 +4,7 @@ import shutil
 import pytest
 
 from docwise.config import Settings
-from docwise.embeddings import HashEmbedding, make_embedding
+from docwise.embeddings import HashEmbedding, make_embedding, stem
 from docwise.index import build_index, load_index
 
 
@@ -22,6 +22,24 @@ def test_hash_embedding_ranks_related_text_higher():
     far = e.get_text_embedding("Acknowledge a page within 5 minutes")
     dot = lambda x, y: sum(i * j for i, j in zip(x, y, strict=True))  # noqa: E731
     assert dot(q, near) > dot(q, far)
+
+
+def test_everyday_forms_of_a_word_match():
+    assert stem("laptops") == stem("laptop")
+    assert stem("reimbursed") == stem("reimburse") == stem("reimbursing")
+    assert stem("policies") == stem("policy")
+    assert stem("lose") == stem("lost")
+    # Short words and look-alikes stay apart.
+    assert stem("need") == "need"
+    assert stem("access") == "access"
+
+
+def test_a_question_in_other_words_finds_its_page(retriever):
+    def first(q):
+        return retriever.invoke(q)[0].metadata["source"]
+
+    assert first("what happens if I lose my laptop") == "security.md"
+    assert first("how much vacation do I get") == "leave.md"
 
 
 def test_make_embedding_rejects_unknown():

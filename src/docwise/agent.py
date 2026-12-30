@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import operator
+import re
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal, TypedDict, TypeVar
 
@@ -33,6 +34,23 @@ log = logging.getLogger(__name__)
 NOT_FOUND = "I couldn't find this in the documents, so I won't guess."
 
 M = TypeVar("M", bound=BaseModel)
+
+
+def _plain(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def unsupported(answer: str, claims: list[prompts.Claim], passages: str) -> list[str]:
+    """What in the answer the passages don't back up.
+
+    The model's word isn't enough: the sentence it quotes must really be in the passages,
+    and so must every number in the answer.
+    """
+    source = _plain(passages)
+    bad = [c.claim for c in claims if not (c.supported and _plain(c.quote) and _plain(c.quote) in source)]
+    known = set(source.split())
+    numbers = re.findall(r"\b\d+\b", re.sub(r"\[\d+\]", "", answer))
+    return bad + [n for n in numbers if n not in known]
 
 
 class Turn(TypedDict):
@@ -186,7 +204,9 @@ class Agent:
             answer=state["answer"],
             passages=self._passages(state["relevant"]),
         )
-        return {"grounded": bool(out and out.grounded and not out.unsupported)}
+        passages = "\n".join(d.page_content for d in state["relevant"])
+        claims = out.claims if out else []
+        return {"grounded": bool(claims) and not unsupported(state["answer"], claims, passages)}
 
     def _after_check(self, state: State) -> str:
         if state["grounded"]:

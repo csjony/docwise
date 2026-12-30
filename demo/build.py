@@ -18,7 +18,7 @@ from pathlib import Path
 
 from docwise import prompts
 from docwise.config import get_settings
-from docwise.embeddings import _STOP
+from docwise.embeddings import _STOP, FORMS
 from docwise.evals.golden import load_golden
 from docwise.evals.retrieval import MIN_HIT_RATE, MIN_MRR, evaluate_retrieval
 from docwise.index import load_index
@@ -70,6 +70,7 @@ def main() -> None:
         "when": datetime.now(UTC).isoformat(timespec="seconds"),
         "dim": len(next(iter(vectors.values()))),
         "stop": sorted(_STOP),
+        "forms": FORMS,
         "top_k": settings.top_k,
         "chunk_size": settings.chunk_size,
         "chunk_overlap": settings.chunk_overlap,
@@ -85,7 +86,7 @@ def main() -> None:
         },
     }
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False))
-    for name in ("index.html", "app.js", "demo.css", "blake2b.mjs"):
+    for name in ("index.html", "app.js", "page.css", "blake2b.mjs", "icon.svg"):
         shutil.copy(HERE / name, out / name)
     shutil.copytree(HERE / "fonts", out / "fonts", dirs_exist_ok=True)
     print(f"demo: {len(chunks)} chunks, {len(cases)} questions, MRR {report.mrr:.3f}")

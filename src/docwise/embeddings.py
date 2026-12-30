@@ -59,8 +59,38 @@ _STOP = frozenset(
 )
 
 
+# Words people use for the same thing, and forms no rule covers.
+FORMS = {
+    "lose": "lost",
+    "losing": "lost",
+    "stolen": "lost",
+    "stole": "lost",
+    "paid": "pay",
+    "vacation": "leave",
+    "ill": "sick",
+    "illness": "sick",
+    "wifi": "internet",
+    "broadband": "internet",
+    "outage": "incident",
+}
+
+
+def stem(word: str) -> str:
+    """Folds a word's everyday forms together, so "lost laptop" finds "lost laptops"."""
+    w = FORMS.get(word, word)
+    if len(w) > 4 and w.endswith("ies"):
+        w = w[:-3] + "y"
+    elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+        w = w[:-1]
+    if len(w) > 5 and w.endswith("ing"):
+        w = w[:-3]
+    elif len(w) > 4 and w.endswith("ed") and not w.endswith("eed"):
+        w = w[:-2]
+    return w[:-1] if len(w) > 3 and w.endswith("e") else w
+
+
 def _tokens(text: str) -> list[str]:
-    return [w for w in _WORD.findall(text.lower()) if w not in _STOP]
+    return [stem(w) for w in _WORD.findall(text.lower()) if w not in _STOP]
 
 
 class HashEmbedding(BaseEmbedding):
