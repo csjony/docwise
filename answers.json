@@ -1,0 +1,678 @@
+{
+ "model": "qwen2.5:7b",
+ "recorded": "2027-01-02 10:31 UTC",
+ "answers": [
+  {
+   "question": "What is the hotel limit in London?",
+   "outcome": "answered",
+   "answer": "The hotel limit in London is 250 EUR per night. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "expenses.md",
+     "text": "## Limits\nHotels are capped at 180 EUR per night in most cities and 250 EUR per night in London, Paris and New York.\nClient meals are capped at 60 EUR per person, including tips.\nAny single expense above 500 EUR needs written approval from your manager before you book it."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "hotel limit in London"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "The hotel limit in London is 250 EUR per night.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "The hotel limit in London is 250 EUR per night.",
+       "quote": "Hotels are capped at 250 EUR per night in London, Paris and New York.",
+       "supported": true
+      }
+     ]
+    },
+    {
+     "step": "Verdict",
+     "supported": true
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 49.9,
+   "expected": "Hotels in London are capped at 250 EUR per night.",
+   "expected_sources": [
+    "expenses.md"
+   ]
+  },
+  {
+   "question": "How long do I have to submit receipts?",
+   "outcome": "answered",
+   "answer": "You have 30 days to submit receipts. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "expenses.md",
+     "text": "## How to submit\nSubmit receipts in the finance tool within 30 days of the purchase.\nClaims are paid with the next monthly payroll run when submitted before the 20th of the month.\nLost receipts need a short written statement signed by your manager."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "how long do I have to submit receipts according to the company policy"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "You have 30 days to submit receipts.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "You have 30 days to submit receipts.",
+       "quote": "Submit receipts in the finance tool within 30 days of the purchase.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 35.8,
+   "expected": "Receipts must be submitted within 30 days of the purchase.",
+   "expected_sources": [
+    "expenses.md"
+   ]
+  },
+  {
+   "question": "How many days of annual leave do full-time staff get?",
+   "outcome": "answered",
+   "answer": "Full-time staff get 25 days of paid annual leave per calendar year, plus public holidays where they live. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "leave.md",
+     "text": "## Annual leave\nFull-time staff get 25 days of paid annual leave per calendar year, plus public holidays where they live.\nUp to 5 unused days can be carried over to the next year and must be used by 31 March."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "How many days of annual leave do full-time staff get?"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "Full-time staff get 25 days of paid annual leave per calendar year, plus public holidays where they live.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "Full-time staff get 25 days of paid annual leave per calendar year, plus public holidays where they live.",
+       "quote": "Full-time staff get 25 days of paid annual leave per calendar year, plus public holidays where they live.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 41.0,
+   "expected": "25 days of paid annual leave per year plus public holidays.",
+   "expected_sources": [
+    "leave.md"
+   ]
+  },
+  {
+   "question": "Can I carry unused leave into next year?",
+   "outcome": "answered",
+   "answer": "Yes, you can carry unused leave into next year, but no more than 5 days can be carried over and must be used by 31 March. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "leave.md",
+     "text": "## Annual leave\nFull-time staff get 25 days of paid annual leave per calendar year, plus public holidays where they live.\nUp to 5 unused days can be carried over to the next year and must be used by 31 March."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "policy on carrying unused leave into next year"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "Yes, you can carry unused leave into next year, but no more than 5 days can be carried over and must be used by 31 March.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "Yes, you can carry unused leave into next year",
+       "quote": "Up to 5 unused days can be carried over to the next year and must be used by 31 March.",
+       "supported": true
+      },
+      {
+       "claim": "No more than 5 days can be carried over",
+       "quote": "Up to 5 unused days can be carried over to the next year and must be used by 31 March.",
+       "supported": true
+      },
+      {
+       "claim": "Must be used by 31 March",
+       "quote": "Up to 5 unused days can be carried over to the next year and must be used by 31 March.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 51.4,
+   "expected": "Up to 5 unused days can be carried over and must be used by 31 March.",
+   "expected_sources": [
+    "leave.md"
+   ]
+  },
+  {
+   "question": "How quickly must I acknowledge a page when on call?",
+   "outcome": "answered",
+   "answer": "You must acknowledge a page within 5 minutes [1].",
+   "citations": [
+    {
+     "n": 1,
+     "source": "oncall.md",
+     "text": "## When you are paged\nAcknowledge a page within 5 minutes. If you cannot, the page escalates to the secondary on-call after 10 minutes.\nOpen an incident channel for anything rated SEV1 or SEV2 and post updates every 30 minutes."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "on call page acknowledgment time policy"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      2
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "You must acknowledge a page within 5 minutes [1].",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "You must acknowledge a page within 5 minutes.",
+       "quote": "Acknowledge a page within 5 minutes.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 35.4,
+   "expected": "Within 5 minutes; after 10 minutes it escalates to the secondary.",
+   "expected_sources": [
+    "oncall.md"
+   ]
+  },
+  {
+   "question": "What is the on-call pay per week?",
+   "outcome": "answered",
+   "answer": "The on-call pay per week is 300 EUR. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "oncall.md",
+     "text": "## Rotation\nEach on-call shift lasts one week, starting Monday at 10:00 UTC.\nEngineers join the rotation after their third month.\nOn-call pay is 300 EUR per week plus time off in lieu for any page handled between 22:00 and 07:00."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "on-call pay per week"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1,
+      5
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "The on-call pay per week is 300 EUR.",
+     "citations": [
+      1,
+      2
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "The on-call pay per week is 300 EUR.",
+       "quote": "On-call pay is 300 EUR per week plus time off in lieu for any page handled between 22:00 and 07:00.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 46.0,
+   "expected": "300 EUR per week plus time off in lieu for night pages.",
+   "expected_sources": [
+    "oncall.md"
+   ]
+  },
+  {
+   "question": "What counts as a SEV1 incident?",
+   "outcome": "answered",
+   "answer": "[1] A SEV1 incident is defined as the whole product being down or customer data being at risk. In such cases, the incident commander should be paged immediately, and a public status page update is due within 15 minutes.",
+   "citations": [
+    {
+     "n": 1,
+     "source": "incidents.md",
+     "text": "## SEV1\nThe whole product is down or customer data is at risk. Page the incident commander immediately.\nA public status page update is due within 15 minutes."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "What counts as a SEV1 incident?"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "A SEV1 incident is defined as the whole product being down or customer data being at risk. Page the incident commander immediately and update the public status page within 15 minutes.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "A SEV1 incident is defined as the whole product being down or customer data being at risk.",
+       "quote": "The whole product is down or customer data is at risk.",
+       "supported": true
+      },
+      {
+       "claim": "Page the incident commander immediately and update the public status page within 15 minutes.",
+       "quote": "",
+       "supported": false
+      }
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "[1] A SEV1 incident is defined as the whole product being down or customer data being at risk. In such cases, the incident commander should be paged immediately, and a public status page update is due within 15 minutes.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "A SEV1 incident is defined as the whole product being down or customer data being at risk.",
+       "quote": "The whole product is down or customer data is at risk.",
+       "supported": true
+      },
+      {
+       "claim": "In such cases, the incident commander should be paged immediately.",
+       "quote": "Page the incident commander immediately.",
+       "supported": true
+      },
+      {
+       "claim": "A public status page update is due within 15 minutes.",
+       "quote": "A public status page update is due within 15 minutes.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 2,
+   "seconds": 83.1,
+   "expected": "The whole product is down or customer data is at risk.",
+   "expected_sources": [
+    "incidents.md"
+   ]
+  },
+  {
+   "question": "When is a postmortem due after a SEV2?",
+   "outcome": "answered",
+   "answer": "A postmortem is due within five working days after an SEV2 incident. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "incidents.md",
+     "text": "## Postmortems\nEvery SEV1 and SEV2 gets a blameless postmortem, published within five working days.\nPostmortems list the timeline, the root cause, what went well and follow-up actions with owners."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "SEV2 postmortem due date"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "A postmortem is due within five working days after an SEV2 incident.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "A postmortem is due within five working days after an SEV2 incident.",
+       "quote": "Every SEV1 and SEV2 gets a blameless postmortem, published within five working days.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 39.4,
+   "expected": "A blameless postmortem is published within five working days.",
+   "expected_sources": [
+    "incidents.md"
+   ]
+  },
+  {
+   "question": "Can I deploy on a Friday?",
+   "outcome": "answered",
+   "answer": "No, you cannot deploy on a Friday. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "deploys.md",
+     "text": "## Deploy windows\nDeploys run Monday to Thursday between 09:00 and 16:00 UTC.\nThere are no deploys on Fridays or on the day before a public holiday, except fixes for SEV1 or SEV2 incidents."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "can deployment be scheduled on fridays"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "No, you cannot deploy on a Friday.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "No, you cannot deploy on a Friday.",
+       "quote": "There are no deploys on Fridays or on the day before a public holiday, except fixes for SEV1 or SEV2 incidents.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 37.1,
+   "expected": "No, except fixes for SEV1 or SEV2 incidents.",
+   "expected_sources": [
+    "deploys.md"
+   ]
+  },
+  {
+   "question": "What are the deploy hours?",
+   "outcome": "answered",
+   "answer": "Deploys run Monday to Thursday between 09:00 and 16:00 UTC. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "deploys.md",
+     "text": "## Deploy windows\nDeploys run Monday to Thursday between 09:00 and 16:00 UTC.\nThere are no deploys on Fridays or on the day before a public holiday, except fixes for SEV1 or SEV2 incidents."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "deploy hours"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "Deploys run Monday to Thursday between 09:00 and 16:00 UTC. [1]",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "Deploys run Monday to Thursday between 09:00 and 16:00 UTC.",
+       "quote": "Deploys run Monday to Thursday between 09:00 and 16:00 UTC.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 2,
+   "seconds": 47.0,
+   "expected": "Monday to Thursday between 09:00 and 16:00 UTC.",
+   "expected_sources": [
+    "deploys.md"
+   ]
+  },
+  {
+   "question": "Is two-factor authentication required on email?",
+   "outcome": "answered",
+   "answer": "Two-factor authentication is required on email. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "security.md",
+     "text": "## Accounts\nUse the company password manager for every work account.\nTwo-factor authentication is required on email, code hosting and cloud consoles; hardware keys are preferred."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "two-factor authentication requirement for email"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "Two-factor authentication is required on email.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "Two-factor authentication is required on email.",
+       "quote": "Two-factor authentication is required on email, code hosting and cloud consoles; hardware keys are preferred.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 33.3,
+   "expected": "Yes, on email, code hosting and cloud consoles.",
+   "expected_sources": [
+    "security.md"
+   ]
+  },
+  {
+   "question": "What should I do if a secret leaks?",
+   "outcome": "answered",
+   "answer": "Rotate the secret immediately and open a SEV2 incident. [1]",
+   "citations": [
+    {
+     "n": 1,
+     "source": "security.md",
+     "text": "## Secrets\nNever commit secrets to a repository. Store them in the secrets manager.\nIf a secret leaks, rotate it immediately and open a SEV2 incident."
+    }
+   ],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "What should I do if a secret leaks?"
+    },
+    {
+     "step": "Relevance",
+     "relevant": [
+      1,
+      5
+     ]
+    },
+    {
+     "step": "Answer",
+     "answer": "Rotate the secret immediately and open a SEV2 incident.",
+     "citations": [
+      1
+     ]
+    },
+    {
+     "step": "Grounding",
+     "claims": [
+      {
+       "claim": "Rotate the secret immediately",
+       "quote": "If a secret leaks, rotate it immediately and open a SEV2 incident.",
+       "supported": true
+      },
+      {
+       "claim": "Open a SEV2 incident",
+       "quote": "If a secret leaks, rotate it immediately and open a SEV2 incident.",
+       "supported": true
+      }
+     ]
+    }
+   ],
+   "searches": 1,
+   "drafts": 1,
+   "seconds": 42.3,
+   "expected": "Rotate it immediately and open a SEV2 incident.",
+   "expected_sources": [
+    "security.md"
+   ]
+  },
+  {
+   "question": "What is the company's stock price?",
+   "outcome": "not_found",
+   "answer": "I couldn't find this in the documents, so I won't guess.",
+   "citations": [],
+   "found": 5,
+   "steps": [
+    {
+     "step": "SearchQuery",
+     "query": "company stock price"
+    },
+    {
+     "step": "Relevance",
+     "relevant": []
+    },
+    {
+     "step": "SearchQuery",
+     "query": "company stock price"
+    },
+    {
+     "step": "Relevance",
+     "relevant": []
+    }
+   ],
+   "searches": 2,
+   "drafts": 0,
+   "seconds": 16.8,
+   "expected": "The documents do not say.",
+   "expected_sources": []
+  }
+ ]
+}

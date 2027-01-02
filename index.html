@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docwise: ask the handbook, see the page it came from</title>
+<meta name="description" content="Ask a company handbook a question and get a short answer with the lines it came from highlighted on the page. A LangGraph agent that checks itself and says so when the docs don't cover it.">
+<meta property="og:title" content="Docwise: ask the handbook, see the page it came from">
+<meta property="og:description" content="A short answer, with the lines it came from highlighted on the page. When the handbook doesn't cover it, it says so.">
+<meta property="og:image" content="https://csjony.github.io/docwise/shots/answer.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Docwise</a>
+  <nav><a href="#gate">Quality gate</a><a href="#agent">How it works</a><a href="https://github.com/csjony/docwise">Source</a></nav>
+</header>
+<main>
+  <section class="desk" id="search">
+    <div class="talk">
+      <h1>Ask the handbook. It shows you the page.</h1>
+      <form id="ask"><label class="sr" for="q">Your question</label><input id="q" autocomplete="off" enterkeyhint="search" placeholder="Leave, expenses, deploys, on-call…"><button>Ask</button></form>
+      <div id="answer" aria-live="polite"></div>
+      <div class="others"><h2>Other things people ask</h2><div id="suggest"></div></div>
+    </div>
+    <div class="book">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Handbook"></div>
+      <div class="page" id="page" role="tabpanel" tabindex="0"></div>
+    </div>
+  </section>
+
+  <section class="under" id="gate">
+    <h2>A change that finds less doesn't ship</h2>
+    <p id="gate-text"></p>
+    <ol id="golden"></ol>
+    <p class="fine" id="parity"></p>
+  </section>
+
+  <section class="under" id="agent">
+    <h2>What happens to a question</h2>
+    <ol class="flow">
+      <li><b>Reword</b>It becomes a search, using the conversation so far.</li>
+      <li><b>Find</b>The five closest passages in the handbook.</li>
+      <li><b>Sort</b>Passages that only share words are dropped. If none is left, it searches once more.</li>
+      <li><b>Write</b>A short answer that names its passage after every claim.</li>
+      <li><b>Check</b>Each claim needs a sentence quoted from the handbook, and each number must be in it. If not: one more try, then "the handbook doesn't say".</li>
+    </ol>
+    <p class="fine">Built with LangGraph, LlamaIndex, FastAPI and Streamlit; traced with Langfuse, judged with RAGAS and DeepEval, set up for Cloud Run with Terraform.</p>
+    <details><summary>The two prompts, filled in for the question above</summary><div class="prompts"><pre id="p-grade" tabindex="0"></pre><pre id="p-answer" tabindex="0"></pre></div></details>
+  </section>
+</main>
+<footer>A portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering. The company and its handbook are made up.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
