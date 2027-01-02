@@ -21,6 +21,8 @@ dependencies = [
     "uvicorn[standard]>=0.38",
     "pydantic-settings>=2.6",
     "langfuse>=5.3,<6",
+    "langgraph-checkpoint-postgres>=3.1,<4",
+    "psycopg[binary,pool]>=3.2",
 ]
 
 [project.optional-dependencies]

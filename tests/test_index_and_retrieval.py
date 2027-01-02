@@ -5,7 +5,7 @@ import pytest
 
 from docwise.config import Settings
 from docwise.embeddings import HashEmbedding, make_embedding, stem
-from docwise.index import build_index, load_index
+from docwise.index import StaleIndex, build_index, load_index
 
 
 def test_hash_embedding_is_deterministic_and_normalised():
@@ -73,3 +73,16 @@ def test_load_without_index_explains(tmp_path):
 def test_missing_docs_dir(tmp_path):
     with pytest.raises(FileNotFoundError):
         build_index(Settings(docs_dir=tmp_path / "nope", index_dir=tmp_path / "ix"))
+
+
+def test_an_index_of_other_documents_or_settings_is_refused(tmp_path, settings):
+    docs = tmp_path / "docs"
+    shutil.copytree(settings.docs_dir, docs)
+    s = Settings(docs_dir=docs, index_dir=tmp_path / "ix", embeddings="hash")
+    build_index(s)
+    load_index(s)
+    with pytest.raises(StaleIndex):
+        load_index(s.model_copy(update={"embeddings": "openai:text-embedding-3-small"}))
+    (docs / "leave.md").write_text("# Leave\nEveryone gets 30 days.")
+    with pytest.raises(StaleIndex):
+        load_index(s)

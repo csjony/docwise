@@ -14,15 +14,22 @@ provider "google" {
 }
 
 locals {
-  image = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docwise.repository_id}/docwise:${var.image_tag}"
+  # Cloud Run can't start a service whose image or secret values don't exist yet, so the first apply
+  # (no image) makes the registry and empty secrets, and the second the services.
+  services = var.image == "" ? 0 : 1
   # Secrets the API reads. Values are added outside Terraform:
   #   printf '%s' "$KEY" | gcloud secrets versions add docwise-anthropic-api-key --data-file=-
-  api_secrets = {
-    ANTHROPIC_API_KEY   = "docwise-anthropic-api-key"
-    LANGFUSE_PUBLIC_KEY = "docwise-langfuse-public-key"
-    LANGFUSE_SECRET_KEY = "docwise-langfuse-secret-key"
-    DOCWISE_API_KEYS    = "docwise-api-keys"
-  }
+  api_secrets = merge(
+    {
+      ANTHROPIC_API_KEY = "docwise-anthropic-api-key"
+      DOCWISE_API_KEYS  = "docwise-api-keys"
+    },
+    var.tracing ? {
+      LANGFUSE_PUBLIC_KEY = "docwise-langfuse-public-key"
+      LANGFUSE_SECRET_KEY = "docwise-langfuse-secret-key"
+    } : {},
+    var.postgres ? { DOCWISE_DATABASE_URL = "docwise-database-url" } : {},
+  )
 }
 
 resource "google_project_service" "apis" {
@@ -67,6 +74,7 @@ resource "google_secret_manager_secret_iam_member" "runtime_access" {
 }
 
 resource "google_cloud_run_v2_service" "api" {
+  count               = local.services
   name                = "docwise-api"
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_ALL"
@@ -76,10 +84,11 @@ resource "google_cloud_run_v2_service" "api" {
     service_account = google_service_account.docwise.email
     scaling {
       min_instance_count = 0
-      max_instance_count = var.max_instances
+      # Without a database each instance knows only its own conversations, so there is one.
+      max_instance_count = var.postgres ? var.max_instances : 1
     }
     containers {
-      image = local.image
+      image = var.image
       ports {
         container_port = 8080
       }
@@ -109,10 +118,15 @@ resource "google_cloud_run_v2_service" "api" {
       }
     }
   }
+  # Cloud Build rolls out new images; the next apply must not put the old one back.
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image, client, client_version]
+  }
   depends_on = [google_secret_manager_secret_iam_member.runtime_access]
 }
 
 resource "google_cloud_run_v2_service" "ui" {
+  count               = local.services
   name                = "docwise-ui"
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_ALL"
@@ -125,14 +139,14 @@ resource "google_cloud_run_v2_service" "ui" {
       max_instance_count = 2
     }
     containers {
-      image   = local.image
+      image   = var.image
       command = ["sh", "-c", "streamlit run app/streamlit_app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true"]
       ports {
         container_port = 8080
       }
       env {
         name  = "DOCWISE_API_URL"
-        value = google_cloud_run_v2_service.api.uri
+        value = google_cloud_run_v2_service.api[0].uri
       }
       env {
         name = "DOCWISE_UI_API_KEY"
@@ -145,20 +159,24 @@ resource "google_cloud_run_v2_service" "ui" {
       }
     }
   }
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image, client, client_version]
+  }
   depends_on = [google_secret_manager_secret_iam_member.runtime_access]
 }
 
 # The API is protected by API keys; the UI is public only when you say so.
 resource "google_cloud_run_v2_service_iam_member" "api_public" {
-  name     = google_cloud_run_v2_service.api.name
+  count    = local.services
+  name     = google_cloud_run_v2_service.api[0].name
   location = var.region
   role     = "roles/run.invoker"
   member   = "allUsers"
 }
 
 resource "google_cloud_run_v2_service_iam_member" "ui_public" {
-  count    = var.public_ui ? 1 : 0
-  name     = google_cloud_run_v2_service.ui.name
+  count    = var.public_ui ? local.services : 0
+  name     = google_cloud_run_v2_service.ui[0].name
   location = var.region
   role     = "roles/run.invoker"
   member   = "allUsers"

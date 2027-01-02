@@ -1,6 +1,7 @@
 """Chat model factory."""
 
 import os
+from typing import Any
 
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
@@ -38,4 +39,7 @@ def make_chat_model(spec: str) -> BaseChatModel:
         # names the output limit num_predict. Every agent step asks for JSON, so JSON mode and
         # temperature 0 keep a small model's replies parseable.
         return init_chat_model(model, model_provider=provider, num_predict=2048, temperature=0, format="json")
-    return init_chat_model(model, model_provider=provider, max_tokens=2048)
+    # A provider that hangs must not hold a request for the SDK's default of ten minutes.
+    limits: dict[str, Any] = {"timeout": 60, "max_retries": 2} if provider in {"anthropic", "openai"} else {}
+    chat: BaseChatModel = init_chat_model(model, model_provider=provider, max_tokens=2048, **limits)
+    return chat

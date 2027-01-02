@@ -13,7 +13,6 @@ grounded, so the agent never presents an unchecked answer.
 from __future__ import annotations
 
 import logging
-import operator
 import re
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal, TypedDict, TypeVar
@@ -23,21 +22,30 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel
 
 from docwise import prompts
+from docwise.conversations import RecentConversations
 
 log = logging.getLogger(__name__)
 
 NOT_FOUND = "I couldn't find this in the documents, so I won't guess."
 
+HISTORY = 10  # turns kept per conversation; the prompt uses the last three
+
 M = TypeVar("M", bound=BaseModel)
 
 
 def _plain(text: str) -> str:
-    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+    return " ".join(re.findall(r"[^\W_]+", text.casefold()))
+
+
+def says(passage: str, quote: str) -> bool:
+    """Whether the quote is in the passage, word for word. Whole words only, or "25 days" would be
+    found in "125 days", and at least three of them, or "the" would prove anything."""
+    words = _plain(quote)
+    return len(words.split()) >= 3 and f" {words} " in f" {_plain(passage)} "
 
 
 def full_sentence(quote: str, passages: str) -> str | None:
@@ -58,16 +66,26 @@ def unsupported(answer: str, claims: list[prompts.Claim], passages: str) -> list
     The model's word isn't enough: the sentence it quotes must really be in the passages,
     and so must every number in the answer.
     """
-    source = _plain(passages)
-    bad = [c.claim for c in claims if not (c.supported and _plain(c.quote) and _plain(c.quote) in source)]
-    known = set(source.split())
+    bad = [c.claim for c in claims if not (c.supported and says(passages, c.quote))]
+    known = set(_plain(passages).split())
     numbers = re.findall(r"\b\d+\b", re.sub(r"\[\d+\]", "", answer))
     return bad + [n for n in numbers if n not in known]
+
+
+def cite(answer: str, sources: list[int]) -> str:
+    """Leaves only the [n] markers of passages that back the answer. One that lost all its markers
+    gets its sources named at the end."""
+    kept = re.sub(r"\s*\[(\d+)\]", lambda m: m.group(0) if int(m.group(1)) in sources else "", answer).strip()
+    return kept if re.search(r"\[\d+\]", kept) else f"{kept} {''.join(f'[{n}]' for n in sources)}"
 
 
 class Turn(TypedDict):
     question: str
     answer: str
+
+
+def _recent(old: list[Turn], new: list[Turn]) -> list[Turn]:
+    return (old + new)[-HISTORY:]
 
 
 class State(TypedDict, total=False):
@@ -81,7 +99,7 @@ class State(TypedDict, total=False):
     answer_attempts: int
     grounded: bool
     outcome: Literal["answered", "not_found"]
-    history: Annotated[list[Turn], operator.add]
+    history: Annotated[list[Turn], _recent]
 
 
 @dataclass
@@ -89,7 +107,7 @@ class Agent:
     model: BaseChatModel
     retriever: BaseRetriever
     max_attempts: int = 2
-    checkpointer: Any = field(default_factory=InMemorySaver)
+    checkpointer: Any = field(default_factory=RecentConversations)
 
     def __post_init__(self) -> None:
         g = StateGraph(State)
@@ -131,7 +149,8 @@ class Agent:
             "answer_attempts": 0,
             "grounded": False,
         }
-        return self.graph.invoke(fresh, config)  # type: ignore[return-value]
+        # One save per question, at the end: the steps in between are in the trace.
+        return self.graph.invoke(fresh, config, durability="exit")  # type: ignore[return-value]
 
     # -- helpers --------------------------------------------------------------
 
@@ -199,12 +218,20 @@ class Agent:
         attempts = state.get("answer_attempts", 0) + 1
         if out is None:
             return {"answer": "", "citations": [], "answer_attempts": attempts}
-        cited = sorted({i for i in out.citations if 1 <= i <= len(docs)})
-        citations = [
+        marked = {int(n) for n in re.findall(r"\[(\d+)\]", out.answer)}
+        cited = sorted(i for i in marked | set(out.citations) if 1 <= i <= len(docs))
+        return {
+            "answer": out.answer.strip(),
+            "citations": self._citations(docs, cited),
+            "answer_attempts": attempts,
+        }
+
+    @staticmethod
+    def _citations(docs: list[Document], numbers: list[int]) -> list[dict[str, Any]]:
+        return [
             {"n": i, "source": docs[i - 1].metadata.get("source"), "text": docs[i - 1].page_content}
-            for i in cited
+            for i in numbers
         ]
-        return {"answer": out.answer.strip(), "citations": citations, "answer_attempts": attempts}
 
     def _check(self, state: State) -> State:
         if not state["answer"] or not state["citations"]:
@@ -216,14 +243,31 @@ class Agent:
             answer=state["answer"],
             passages=self._passages(state["relevant"]),
         )
-        passages = "\n".join(d.page_content for d in state["relevant"])
+        docs = state["relevant"]
+        passages = "\n".join(d.page_content for d in docs)
         claims = [self._in_full(c, passages) for c in out.claims] if out else []
-        return {"grounded": bool(claims) and not unsupported(state["answer"], claims, passages)}
+        if not claims or unsupported(state["answer"], claims, passages):
+            return {"grounded": False}
+        # The passages the quotes are in are the sources, whichever ones the model named: a link
+        # to a page that doesn't say it is worse than none.
+        named = {c["n"] for c in state["citations"]}
+        sources: set[int] = set()
+        for c in claims:
+            holding = [i for i, d in enumerate(docs, 1) if says(d.page_content, c.quote)]
+            sources.update([i for i in holding if i in named] or holding[:1])
+        numbers = sorted(sources)
+        if not numbers:
+            return {"grounded": False}
+        return {
+            "grounded": True,
+            "answer": cite(state["answer"], numbers),
+            "citations": self._citations(docs, numbers),
+        }
 
     def _in_full(self, claim: prompts.Claim, passages: str) -> prompts.Claim:
         """A quote with its middle left out can change what a sentence says, so it doesn't count
         as it stands: the model is shown the whole sentence and asked about the claim again."""
-        if not claim.supported or _plain(claim.quote) in _plain(passages):
+        if not claim.supported or says(passages, claim.quote):
             return claim
         sentence = full_sentence(claim.quote, passages)
         if sentence is None:

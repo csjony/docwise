@@ -44,6 +44,10 @@ def test_ask_requires_key(client):
     assert client.post("/v1/ask", json={"question": "How many leave days?"}).status_code == 401
     r = client.post("/v1/ask", json={"question": "How many leave days?"}, headers={"x-api-key": "bad"})
     assert r.status_code == 401
+    r = client.post(
+        "/v1/ask", json={"question": "How many leave days?"}, headers={"x-api-key": "schlüssel".encode()}
+    )
+    assert r.status_code == 401
 
 
 def test_ask_returns_answer_and_sources(client):
@@ -58,6 +62,7 @@ def test_ask_returns_answer_and_sources(client):
 def test_ask_validates_input(client):
     h = {"x-api-key": "k1"}
     assert client.post("/v1/ask", json={"question": "x"}, headers=h).status_code == 422
+    assert client.post("/v1/ask", json={"question": "     "}, headers=h).status_code == 422
     assert (
         client.post(
             "/v1/ask", json={"question": "valid question", "conversation_id": "../etc"}, headers=h
@@ -111,3 +116,36 @@ def test_missing_model_credentials_is_not_ready(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     with pytest.raises(MissingCredentials):
         make_chat_model("anthropic:claude-opus-5-5")
+
+
+def test_a_deployment_without_keys_answers_no_one(settings):
+    app.dependency_overrides[get_settings] = lambda: settings.model_copy(
+        update={"api_keys": " , ", "require_api_key": True}
+    )
+    app.dependency_overrides[get_agent] = lambda: pytest.fail("must not get this far")
+    try:
+        r = TestClient(app).post("/v1/ask", json={"question": "anything at all"})
+        assert r.status_code == 503
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_a_conversation_belongs_to_the_key_it_started_with(settings):
+    seen = []
+
+    class Agent:
+        def ask(self, question, *, thread_id, callbacks):
+            seen.append(thread_id)
+            return {"answer": "a", "outcome": "not_found", "citations": []}
+
+    app.dependency_overrides[get_agent] = Agent
+    app.dependency_overrides[get_settings] = lambda: settings.model_copy(update={"api_keys": "k1,k2"})
+    try:
+        for key in ("k1", "k2", "k1"):
+            body = {"question": "and the next year?", "conversation_id": "customer-1"}
+            r = TestClient(app).post("/v1/ask", json=body, headers={"x-api-key": key})
+            assert r.json()["conversation_id"] == "customer-1"
+    finally:
+        app.dependency_overrides.clear()
+    assert seen[0] == seen[2] != seen[1]
+    assert "k1" not in seen[0].split("-")

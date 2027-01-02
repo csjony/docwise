@@ -17,7 +17,10 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e ".[dev]"
+          cache-dependency-path: requirements-dev.lock
+      - run: pip install --require-hashes -r requirements-dev.lock && pip install --no-deps -e .
+      - name: Known vulnerabilities in the locked packages
+        run: pipx run pip-audit --disable-pip --require-hashes -r requirements-dev.lock
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
@@ -27,15 +30,24 @@ jobs:
     strategy:
       matrix:
         python: ["3.12", "3.13"]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: pip install -e ".[dev,eval,ui]"
+          cache-dependency-path: requirements-dev.lock
+      - run: pip install --require-hashes -r requirements-dev.lock && pip install --no-deps -e .
       - name: Unit, API, UI and eval-harness tests (no model calls)
         run: pytest -q
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
       - name: Retrieval quality gate
         run: docwise eval retrieval
 
@@ -46,14 +58,22 @@ jobs:
       - run: docker build -t docwise:ci .
       - name: Container starts and answers health checks
         run: |
-          docker run -d --name api -p 8080:8080 docwise:ci
+          docker run -d --name api -p 8080:8080 -e DOCWISE_API_KEYS=ci-key docwise:ci
           for i in $(seq 1 30); do curl -fsS localhost:8080/healthz && break; sleep 1; done
           curl -fsS localhost:8080/healthz
+          ask() { curl -s -o /dev/null -w '%{http_code}' -X POST "localhost:$1/v1/ask" "${@:2}" \
+            -H 'content-type: application/json' -d '{"question":"Can I deploy on Friday?"}'; }
+          test "$(ask 8080)" = 401
           # With no model key configured the API must refuse clearly, not crash.
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8080/v1/ask \
-            -H 'content-type: application/json' -d '{"question":"Can I deploy on Friday?"}')
-          test "$code" = 503
+          test "$(ask 8080 -H 'x-api-key: ci-key')" = 503
           docker logs api | tail -5
+      - name: It answers from mounted documents, and no one at all without API keys
+        run: |
+          mkdir other && printf '# Parking\nVisitors park on level 2.\n' > other/parking.md
+          docker run -d --name other -p 8081:8080 -v "$PWD/other:/app/docs:ro" -e DOCWISE_DOCS_DIR=docs docwise:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8081/healthz && break; sleep 1; done
+          docker logs other 2>&1 | grep '"files": 1'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8081/v1/ask -H 'content-type: application/json' -d '{"question":"Where do visitors park?"}')" = 503
 
   terraform:
     runs-on: ubuntu-latest
@@ -66,3 +86,4 @@ jobs:
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
       - run: terraform validate
+      - run: terraform test

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from docwise.agent import NOT_FOUND, Agent, full_sentence, unsupported
+from docwise.agent import NOT_FOUND, Agent, cite, full_sentence, says, unsupported
 from docwise.prompts import STRICT, Claim
 
 from .conftest import ScriptedChatModel
@@ -170,3 +170,33 @@ def test_a_quote_is_only_completed_from_one_sentence():
     assert full_sentence("capped at 250 EUR per night in London", text) == f"{LONDON}."
     assert full_sentence("Hotels are booked in second class", text) is None
     assert full_sentence("in London", text) is None
+
+
+def test_a_quote_counts_in_whole_words_and_not_for_a_word_or_two():
+    assert says("New staff get 25 days of leave.", "get 25 days")
+    assert not says("New staff get 125 days of leave.", "25 days of leave")
+    assert not says("The hotel is capped.", "the")
+    assert says("Übernachtungen kosten höchstens 180 EUR.", "Übernachtungen kosten höchstens")
+
+
+def test_the_source_is_the_passage_that_says_it(retriever):
+    docs = retriever.invoke("hotels capped per night in London")
+    holding = next(i for i, d in enumerate(docs, 1) if "250 EUR per night in London" in d.page_content)
+    other = 2 if holding == 1 else 1
+    agent, _ = make(
+        retriever,
+        j(query="hotels capped per night in London"),
+        j(relevant=[1, 2]),
+        # It names the wrong passage, and one that doesn't exist.
+        j(answer=f"Hotels in London: 250 EUR per night [{other}][7].", citations=[other, 7]),
+        check("London hotels are capped at 250 EUR", LONDON),
+    )
+    state = agent.ask("What's the hotel limit in London?", thread_id="t-source")
+    assert state["outcome"] == "answered"
+    assert state["answer"] == f"Hotels in London: 250 EUR per night. [{holding}]"
+    assert [(c["n"], c["source"]) for c in state["citations"]] == [(holding, "expenses.md")]
+
+
+def test_markers_without_a_source_are_taken_out():
+    assert cite("Two [1] and three [4].", [1]) == "Two [1] and three."
+    assert cite("Nothing named.", [2, 3]) == "Nothing named. [2][3]"

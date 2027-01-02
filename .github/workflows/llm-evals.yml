@@ -23,10 +23,11 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e ".[dev,eval]"
+      - run: pip install --require-hashes -r requirements-dev.lock && pip install --no-deps -e .
       - name: Stop early when keys are missing
         run: test -n "$ANTHROPIC_API_KEY" || (echo "::error::ANTHROPIC_API_KEY secret is not set" && exit 1)
       - name: RAGAS (faithfulness, context recall, context precision)
+        shell: bash # with pipefail, so a failed run fails the step and not only the left side of the pipe
         run: docwise eval ragas | tee ragas.json
       - name: DeepEval (faithfulness, answer relevancy, declines unanswerable questions)
         run: DOCWISE_RUN_LLM_EVALS=1 pytest -q tests/llm_evals

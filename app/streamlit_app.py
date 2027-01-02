@@ -6,6 +6,7 @@ runs the agent in-process (local demo).
 
 from __future__ import annotations
 
+import logging
 import os
 import uuid
 from typing import Any
@@ -61,7 +62,7 @@ def show(turn: dict[str, Any]) -> None:
         st.write(turn["answer"])
         for c in turn.get("citations", []):
             with st.expander(f"[{c['n']}] {c['source']}"):
-                st.write(c["text"])
+                st.text(c["text"])
 
 
 for turn in st.session_state.turns:
@@ -71,8 +72,9 @@ if question := st.chat_input("Ask a question about the docs"):
     with st.spinner("Searching the docs and checking the answer..."):
         try:
             result = ask(question, st.session_state.conversation_id)
-        except Exception as exc:  # show a readable message instead of a stack trace
-            st.error(f"Docwise could not answer just now: {exc}")
+        except Exception:  # the log has the details; they can name internal addresses
+            logging.getLogger(__name__).exception("question failed")
+            st.error("Docwise could not answer just now. Please try again in a minute.")
             st.stop()
     turn = {"question": question, **result}
     st.session_state.turns.append(turn)

@@ -1,4 +1,4 @@
-"""Command line: docwise index | ask | serve | eval."""
+"""Command line: docwise index | ask | serve | eval | forget."""
 
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     ev = sub.add_parser("eval", help="run an evaluation suite")
     ev.add_argument("suite", choices=["retrieval", "ragas"])
     ev.add_argument("--golden", default="evals/golden.jsonl")
+    fg = sub.add_parser("forget", help="delete conversations nobody has continued for a while")
+    fg.add_argument("--days", type=int, default=30)
     args = p.parse_args(argv)
     settings = get_settings()
 
@@ -42,6 +44,12 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         uvicorn.run("docwise.api:app", host="0.0.0.0", port=args.port)  # noqa: S104 - container entrypoint
+    elif args.cmd == "forget":
+        from docwise.conversations import forget
+
+        if not settings.database_url:
+            p.error("set DOCWISE_DATABASE_URL; without it conversations live only as long as the process")
+        print(json.dumps({"forgotten": forget(settings.database_url, older_than_days=args.days)}))
     elif args.cmd == "eval":
         from docwise.evals.golden import load_golden
 

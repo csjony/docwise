@@ -9,10 +9,22 @@ variable "region" {
   description = "Region for Cloud Run and Artifact Registry."
 }
 
-variable "image_tag" {
+variable "image" {
   type        = string
-  default     = "latest"
-  description = "Image tag pushed by Cloud Build."
+  default     = ""
+  description = "Image to start the services with. Leave empty on the first apply, before there is one."
+}
+
+variable "tracing" {
+  type        = bool
+  default     = false
+  description = "Trace with Langfuse; needs values in the two docwise-langfuse secrets."
+}
+
+variable "postgres" {
+  type        = bool
+  default     = false
+  description = "Keep conversations in PostgreSQL; needs its address in the docwise-database-url secret."
 }
 
 variable "chat_model" {
@@ -24,7 +36,7 @@ variable "chat_model" {
 variable "max_instances" {
   type        = number
   default     = 5
-  description = "Upper bound on API instances, which caps model spend under load."
+  description = "Upper bound on API instances, which caps model spend under load. One without postgres."
 }
 
 variable "public_ui" {

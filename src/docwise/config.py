@@ -24,8 +24,12 @@ class Settings(BaseSettings):
     # How many times the agent may rewrite the search or redo an answer.
     max_attempts: int = Field(default=2, ge=1, le=5)
     max_question_chars: int = 1000
-    # Comma-separated API keys for the HTTP API; empty disables auth (local only).
+    # Comma-separated API keys for the HTTP API. Without any, the API answers everyone, unless
+    # require_api_key is set (the container image sets it): then it answers no one.
     api_keys: str = ""
+    require_api_key: bool = False
+    # PostgreSQL for conversations; empty keeps the recent ones in this process only.
+    database_url: str = ""
 
 
 @lru_cache

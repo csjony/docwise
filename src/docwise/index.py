@@ -16,6 +16,12 @@ from docwise.embeddings import make_embedding
 
 SUPPORTED = [".md", ".txt"]
 MANIFEST = "docwise-manifest.json"
+# Raise when splitting or the built-in embedding changes, so existing indexes are rebuilt.
+FORMAT = 2
+
+
+class StaleIndex(RuntimeError):
+    """The index was built from other documents or settings than the ones in use."""
 
 
 @dataclass(frozen=True)
@@ -28,7 +34,7 @@ class BuildReport:
 
 def _fingerprint(docs_dir: Path, settings: Settings) -> str:
     h = hashlib.sha256()
-    h.update(f"{settings.embeddings}|{settings.chunk_size}|{settings.chunk_overlap}".encode())
+    h.update(f"{FORMAT}|{settings.embeddings}|{settings.chunk_size}|{settings.chunk_overlap}".encode())
     for p in sorted(docs_dir.rglob("*")):
         if p.is_file() and p.suffix in SUPPORTED:
             h.update(str(p.relative_to(docs_dir)).encode())
@@ -76,6 +82,12 @@ def build_index(settings: Settings, *, force: bool = False) -> BuildReport:
 def load_index(settings: Settings) -> VectorStoreIndex:
     if not (settings.index_dir / MANIFEST).exists():
         raise FileNotFoundError(f"no index in {settings.index_dir}; run `docwise index` first")
+    # Searching with another embedding than the one that built the index gives confident nonsense,
+    # and an index of other documents answers from those. Without the documents at hand (an index
+    # shipped on its own) there is nothing to compare.
+    built = json.loads((settings.index_dir / MANIFEST).read_text())["fingerprint"]
+    if settings.docs_dir.is_dir() and built != _fingerprint(settings.docs_dir, settings):
+        raise StaleIndex("the documents or settings changed since the last `docwise index`; run it again")
     ctx = StorageContext.from_defaults(persist_dir=str(settings.index_dir))
     index = load_index_from_storage(ctx, embed_model=make_embedding(settings.embeddings))
     assert isinstance(index, VectorStoreIndex)
